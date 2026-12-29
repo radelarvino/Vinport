@@ -1,0 +1,497 @@
+[
+  {
+    "id": "undangan-instant",
+    "category": "full-stack",
+    "featured": true,
+    "year": "2026",
+    "title": {
+      "id": "Undangan Instant Platform",
+      "en": "Undangan Instant Platform"
+    },
+    "problem": {
+      "id": "Pembuatan undangan pernikahan online sering rumit secara teknis dan membutuhkan pengembang setiap kali mengubah jadwal atau tema.",
+      "en": "Creating online wedding invitations often requires technical work whenever couples want to change templates or event details."
+    },
+    "role": {
+      "id": "Full-stack & Front-end (GitHub · radelarvino/undangan-instant)",
+      "en": "Full-stack & Front-end (GitHub · radelarvino/undangan-instant)"
+    },
+    "status": {
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/undangan-instant. Tanpa .env.local, demo berjalan lokal dengan localStorage.",
+      "en": "Synced from GitHub repository radelarvino/undangan-instant. Runs locally with localStorage when no backend env is set."
+    },
+    "highlights": {
+      "id": ["Pilih template & pratinjau langsung", "Formulir bertahap dengan validasi Zod", "Integrasi Supabase & Midtrans"],
+      "en": ["Template picker & live preview", "Multi-step form with Zod validation", "Supabase & Midtrans integration"]
+    },
+    "tech": ["Next.js 15", "TypeScript", "Tailwind CSS v4", "Supabase", "Zod", "Midtrans"],
+    "urlDemo": "https://radelarvino.github.io/undangan-instant/",
+    "urlCode": "https://github.com/radelarvino/undangan-instant",
+    "caseStudy": {
+      "problem": {
+        "id": "Calon mempelai membutuhkan cara cepat untuk memilih template, mengisi data acara secara bertahap, melihat pratinjau langsung, lalu menerbitkan tautan undangan.",
+        "en": "Couples need a quick workflow to choose a template, fill event details step by step, preview live, and publish a shareable link."
+      },
+      "designProcess": {
+        "id": "Merancang alur katalog template, editor bertahap, dasbor pengguna, dan pratinjau real-time agar tetap nyaman di layar ponsel.",
+        "en": "Designed a template catalog, multi-step editor, dashboard, and live preview flow that stays intuitive on mobile screens."
+      },
+      "technicalChallenges": {
+        "id": "Mendukung mode demo statis tanpa backend aktif di GitHub Pages sekaligus menyiapkan arsitektur produksi dengan Supabase dan Midtrans.",
+        "en": "Supporting a static demo mode on GitHub Pages without live servers while keeping production architecture ready for Supabase and Midtrans."
+      },
+      "solution": {
+        "id": "Menggunakan Next.js 15 App Router, validasi skema Zod, dan fallback otomatis ke localStorage sehingga editor dan katalog langsung dapat dicoba.",
+        "en": "Built with Next.js 15 App Router, Zod schema validation, and automatic localStorage fallback so the editor and catalog work immediately."
+      },
+      "result": {
+        "id": "Platform undangan online dengan demo statis aktif di GitHub Pages dan struktur kode TypeScript yang terorganisasi.",
+        "en": "Online invitation platform with an active static demo on GitHub Pages and clean TypeScript architecture."
+      }
+    }
+  },
+  {
+    "id": "photobox",
+    "category": "front-end",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Photobox Web",
+      "en": "Photobox Web"
+    },
+    "problem": {
+      "id": "Membuat sesi photobooth siap cetak langsung dari browser tanpa aplikasi desktop berat ataupun server pemrosesan foto.",
+      "en": "Running a print-ready photobooth session straight in the browser without heavy desktop apps or backend image servers."
+    },
+    "role": {
+      "id": "Pengembangan mandiri (GitHub · radelarvino/photobox)",
+      "en": "Solo developer (GitHub · radelarvino/photobox)"
+    },
+    "status": {
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/photobox. Seluruh pemrosesan foto berjalan lokal di browser.",
+      "en": "Synced from GitHub repository radelarvino/photobox. All photo processing runs locally in the browser."
+    },
+    "highlights": {
+      "id": ["Kamera langsung 1–4 pose", "Edit ulang stiker, teks & bingkai vektor", "Siap cetak 300 DPI & mode kiosk"],
+      "en": ["Live camera 1–4 poses", "Re-editable stickers, text & vector frames", "300 DPI print output & kiosk mode"]
+    },
+    "tech": ["JavaScript", "CSS3", "HTML5", "Canvas API"],
+    "urlDemo": "https://radelarvino.github.io/photobox/",
+    "urlCode": "https://github.com/radelarvino/photobox",
+    "caseStudy": {
+      "problem": {
+        "id": "Pengguna acara maupun pengunjung kiosk ingin mengambil foto berbingkai dengan filter dan hiasan tanpa mengunggah foto ke server pihak ketiga.",
+        "en": "Event guests and kiosk users want framed photo strips with filters and stickers without uploading personal photos to external servers."
+      },
+      "designProcess": {
+        "id": "Menyusun alur ambil pose → pilih filter/bingkai → tambah/edit ulang hiasan → unduh hasil 300 DPI atau mode cetak multi-lembar.",
+        "en": "Structured a smooth pose capture → frame & filter → re-editable decoration → 300 DPI export and multi-print workflow."
+      },
+      "technicalChallenges": {
+        "id": "Menjaga ketajaman hasil cetak 300 DPI sambil tetap responsif saat berpindah kamera depan/belakang dan mengedit ulang posisi hiasan.",
+        "en": "Preserving crisp 300 DPI print output while keeping live camera switching and decoration editing responsive."
+      },
+      "solution": {
+        "id": "Memproses seluruh frame, filter, dan 8 bingkai vektor secara lokal di browser termasuk versi kiosk mandiri dengan panel PIN dan ekspor QR/GIF.",
+        "en": "Processed frames, filters, and 8 vector templates locally in the browser, including a standalone kiosk build with PIN admin and QR/GIF export."
+      },
+      "result": {
+        "id": "Aplikasi photobooth web yang cepat, menjaga privasi foto pengguna, dan dapat diakses langsung melalui GitHub Pages.",
+        "en": "Fast, privacy-preserving browser photobooth accessible directly via GitHub Pages."
+      }
+    }
+  },
+  {
+    "id": "finsight",
+    "category": "full-stack",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "FinSight Company Dashboard",
+      "en": "FinSight Company Dashboard"
+    },
+    "problem": {
+      "id": "Data pendapatan dan performa departemen perusahaan sulit dibaca jika hanya tersaji dalam tabel panjang tanpa visualisasi ringkas.",
+      "en": "Company revenue and department metrics are hard to scan when buried inside raw spreadsheets without clear visuals."
+    },
+    "role": {
+      "id": "Full-stack Developer (GitHub · radelarvino/finsight)",
+      "en": "Full-stack Developer (GitHub · radelarvino/finsight)"
+    },
+    "status": {
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/finsight.",
+      "en": "Synced from GitHub repository radelarvino/finsight."
+    },
+    "highlights": {
+      "id": ["Visualisasi revenue & departemen", "Autentikasi NextAuth", "Prisma ORM & PostgreSQL"],
+      "en": ["Revenue & department charts", "NextAuth authentication", "Prisma ORM & PostgreSQL"]
+    },
+    "tech": ["Next.js 14", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Recharts"],
+    "urlDemo": "https://radelarvino.github.io/finsight/",
+    "urlCode": "https://github.com/radelarvino/finsight",
+    "caseStudy": {
+      "problem": {
+        "id": "Tim manajemen membutuhkan dashboard ringkas untuk memantau tren pendapatan dan membandingkan performa antar departemen secara cepat.",
+        "en": "Leadership needs a focused dashboard to track revenue trends and compare department performance quickly."
+      },
+      "designProcess": {
+        "id": "Menyusun tata letak analitik bersih dengan hierarki metrik utama di bagian atas diikuti grafik perbandingan interaktif.",
+        "en": "Laid out a clean analytics hierarchy placing primary metrics first followed by interactive trend charts."
+      },
+      "technicalChallenges": {
+        "id": "Menyatukan autentikasi aman, kueri basis data relasional via Prisma, dan grafik responsif di berbagai ukuran layar.",
+        "en": "Combining secure authentication, relational Prisma queries, and responsive charts across screen sizes."
+      },
+      "solution": {
+        "id": "Menggunakan Next.js 14 App Router, NextAuth Credentials Provider, PostgreSQL (Neon), dan Recharts.",
+        "en": "Implemented with Next.js 14 App Router, NextAuth Credentials Provider, PostgreSQL (Neon), and Recharts."
+      },
+      "result": {
+        "id": "Dashboard keuangan modern dengan visualisasi data yang jelas dan arsitektur siap pengembangan lanjutan.",
+        "en": "Clean financial dashboard delivering clear visual insight and extensible full-stack structure."
+      }
+    }
+  },
+  {
+    "id": "vincode-qr-generator",
+    "category": "front-end",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Vincode QR Generator",
+      "en": "Vincode QR Generator"
+    },
+    "problem": {
+      "id": "Membuat dan memindai kode QR secara cepat di browser tanpa iklan mengganggu atau bergantung pada layanan eksternal.",
+      "en": "Generating and scanning QR codes quickly in the browser without intrusive ads or external API dependencies."
+    },
+    "role": {
+      "id": "Front-end Developer (GitHub · radelarvino/Vincode-QR-Generator)",
+      "en": "Front-end Developer (GitHub · radelarvino/Vincode-QR-Generator)"
+    },
+    "status": {
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/Vincode-QR-Generator.",
+      "en": "Synced from GitHub repository radelarvino/Vincode-QR-Generator."
+    },
+    "highlights": {
+      "id": ["Generator QR instan di browser", "Pemindai QR terintegrasi (jsQR)", "Penyimpanan riwayat lokal"],
+      "en": ["Instant client-side QR generation", "Built-in QR scanner (jsQR)", "Local history storage"]
+    },
+    "tech": ["JavaScript", "CSS3", "HTML5", "jsQR"],
+    "urlDemo": "https://vincode-qr-generator.vercel.app",
+    "urlCode": "https://github.com/radelarvino/Vincode-QR-Generator",
+    "caseStudy": {
+      "problem": {
+        "id": "Banyak alat QR gratis lambat, penuh iklan, atau tidak menyertakan pemindai sekaligus penyimpanan lokal dalam satu halaman.",
+        "en": "Many free QR utilities are slow, cluttered with ads, or separate generation from scanning."
+      },
+      "designProcess": {
+        "id": "Merancang antarmuka utilitas fokus satu halaman dengan kontrol pembuat dan pemindai yang langsung dapat diakses.",
+        "en": "Designed a crisp single-page utility putting generator and scanner actions right up front."
+      },
+      "technicalChallenges": {
+        "id": "Menjalankan encoding dan decoding QR secara penuh di sisi klien tanpa memperlambat antarmuka ponsel.",
+        "en": "Running QR encoding and decoding purely client-side while staying snappy on mobile browsers."
+      },
+      "solution": {
+        "id": "Membangun engine modular (`qr-engine.js`) bersama pustaka lokal `qrcode-vendor.js` dan `jsqr-vendor.js` dengan manajemen data lokal `db.js`.",
+        "en": "Built a modular client engine (`qr-engine.js`) pairing local vendor libraries with lightweight local storage (`db.js`)."
+      },
+      "result": {
+        "id": "Aplikasi web ringan yang aktif di Vercel untuk membuat dan memindai kode QR kapan saja.",
+        "en": "Lightweight web app deployed on Vercel for fast, offline-friendly QR generation and scanning."
+      }
+    }
+  },
+  {
+    "id": "wedding-invitation",
+    "category": "front-end",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Undangan pernikahan digital",
+      "en": "Digital wedding invitation"
+    },
+    "problem": {
+      "id": "Tamu undangan sering kesulitan membuka informasi acara yang tersebar di pesan gambar statis dan mengonfirmasi kehadiran.",
+      "en": "Guests often struggle with static image invitations scattered across chats and lack a smooth way to RSVP."
+    },
+    "role": {
+      "id": "Front-end & integrasi RSVP",
+      "en": "Front-end & RSVP integration"
+    },
+    "status": {
+      "id": "Rilis · demo tersedia",
+      "en": "Live · demo available"
+    },
+    "teamNote": {
+      "id": "Tautan repositori disembunyikan di halaman ini sesuai prinsip privasi PRD sampai data tamu dipastikan terpisah.",
+      "en": "Repository link stays hidden per PRD privacy guidelines until guest data is confirmed sanitized."
+    },
+    "highlights": {
+      "id": ["Sampul beranimasi masuk 3D", "Verifikasi kode tamu & RSVP", "Dashboard panitia Google Sheets"],
+      "en": ["3D animated cover entrance", "Guest code verification & RSVP", "Google Sheets organizer dashboard"]
+    },
+    "tech": ["HTML5", "CSS3", "JavaScript", "Google Apps Script"],
+    "urlDemo": "https://radelarvino.github.io/wedding-invitation/",
+    "urlCode": null,
+    "caseStudy": {
+      "problem": {
+        "id": "Undangan gambar statis sulit diperbarui ketika jadwal berubah dan menyulitkan pencatatan daftar hadir tamu.",
+        "en": "Static image invitations are difficult to update and make guest tracking manual."
+      },
+      "designProcess": {
+        "id": "Merancang pengalaman satu halaman dimulai dari sampul personal beranimasi, hitung mundur, lokasi, galeri, ucapan, hingga formulir RSVP.",
+        "en": "Crafted a single-page flow from personalized cover to countdown, venue, gallery, wishes, and RSVP form."
+      },
+      "technicalChallenges": {
+        "id": "Menjaga animasi masuk 3D tetap halus di ponsel kelas menengah serta menyimpan RSVP tanpa backend server khusus.",
+        "en": "Keeping 3D cover animations smooth on mid-range phones while storing RSVPs without dedicated servers."
+      },
+      "solution": {
+        "id": "Menggunakan berkas statis HTML/CSS/JS tanpa proses build berat yang terhubung langsung ke Google Spreadsheet lewat Google Apps Script.",
+        "en": "Built zero-build static HTML/CSS/JS wired to Google Sheets via Google Apps Script."
+      },
+      "result": {
+        "id": "Undangan digital responsif lintas layar dengan tautan demo publik aktif di GitHub Pages.",
+        "en": "Responsive cross-device digital invitation with a live public demo on GitHub Pages."
+      }
+    }
+  },
+  {
+    "id": "administration-employee",
+    "category": "full-stack",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Nexa HR — Administrasi Karyawan",
+      "en": "Nexa HR — Employee Administration"
+    },
+    "problem": {
+      "id": "Pengelolaan absensi, cuti, dan penggajian manual memakan waktu serta rawan salah rekap.",
+      "en": "Manual attendance, leave tracking, and payroll calculations are time-consuming and prone to errors."
+    },
+    "role": {
+      "id": "Full-stack Python (GitHub · radelarvino/Administration-employee)",
+      "en": "Python Full-stack (GitHub · radelarvino/Administration-employee)"
+    },
+    "status": {
+      "id": "Repositori publik tersedia",
+      "en": "Public repository available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/Administration-employee.",
+      "en": "Synced from GitHub repository radelarvino/Administration-employee."
+    },
+    "highlights": {
+      "id": ["Absensi scanner QR Code & geofencing", "Manajemen cuti, gaji & laporan Excel/PDF", "Portal self-service karyawan"],
+      "en": ["QR Code attendance & geofencing", "Leave, payroll & Excel/PDF reports", "Employee self-service portal"]
+    },
+    "tech": ["Python (Flask)", "SQLite", "HTML5", "CSS3", "JavaScript"],
+    "urlDemo": null,
+    "urlCode": "https://github.com/radelarvino/Administration-employee",
+    "caseStudy": {
+      "problem": {
+        "id": "Administrasi karyawan yang tersebar menyulitkan pemantauan kehadiran harian serta proses rekap gaji bulanan.",
+        "en": "Fragmented HR workflows slow down daily attendance verification and monthly payroll summaries."
+      },
+      "designProcess": {
+        "id": "Memisahkan alur panel administrator dari portal self-service karyawan sehingga masing-masing melihat fitur yang relevan.",
+        "en": "Separated the administrator panel from the employee self-service portal for focused daily use."
+      },
+      "technicalChallenges": {
+        "id": "Mengintegrasikan pemindai kamera QR Code untuk check-in/check-out otomatis beserta validasi lokasi opsional.",
+        "en": "Integrating live browser QR scanning for check-in/out with optional geofencing validation."
+      },
+      "solution": {
+        "id": "Menggunakan Python Flask dan SQLite dengan ID Badge QR unik per karyawan serta ekspor laporan otomatis.",
+        "en": "Built with Python Flask and SQLite featuring unique employee QR badges and automated report exports."
+      },
+      "result": {
+        "id": "Sistem HR terpadu siap dijalankan lokal maupun dideploy menggunakan konfigurasi Procfile.",
+        "en": "Integrated HR management app ready to run locally or deploy via included Procfile."
+      }
+    }
+  },
+  {
+    "id": "byte-gaming-center",
+    "category": "ui-ux",
+    "featured": false,
+    "year": "2025",
+    "title": {
+      "id": "UI/UX Byte Gaming Center",
+      "en": "Byte Gaming Center UI/UX"
+    },
+    "problem": {
+      "id": "Pengguna arena gaming membutuhkan alur pemesanan perangkat dan pengecekan ketersediaan ruang yang cepat.",
+      "en": "Gaming center visitors need a fast flow to check seat availability and book sessions effortlessly."
+    },
+    "role": {
+      "id": "Kolaborasi tim (5 orang · Design Thinking)",
+      "en": "Team collaboration (5 members · Design Thinking)"
+    },
+    "status": {
+      "id": "Prototype desain selesai",
+      "en": "Design prototype completed"
+    },
+    "teamNote": {
+      "id": "Kerja kelompok 5 orang menggunakan metode Design Thinking.",
+      "en": "Group project of 5 students using the Design Thinking methodology."
+    },
+    "highlights": {
+      "id": ["Riset kebutuhan pengguna", "Wireframe terstruktur", "Prototype interaktif Figma"],
+      "en": ["User needs research", "Structured wireframes", "Interactive Figma prototype"]
+    },
+    "tech": ["Figma", "Design Thinking"],
+    "urlDemo": null,
+    "urlCode": null,
+    "caseStudy": {
+      "problem": {
+        "id": "Pemilihan unit dan informasi tarif yang kurang jelas memperlama proses pemesanan.",
+        "en": "Unclear station selection and pricing information slow down the booking experience."
+      },
+      "designProcess": {
+        "id": "Riset pengguna, pemetaan user flow, wireframe low-fidelity, hingga prototype high-fidelity di Figma.",
+        "en": "Moved from user research and flows to low-fidelity wireframes and high-fidelity Figma prototyping."
+      },
+      "technicalChallenges": {
+        "id": "Menyatukan gaya visual 5 anggota kelompok menjadi satu sistem komponen yang konsisten.",
+        "en": "Unifying 5 teammates around a single consistent component library."
+      },
+      "solution": {
+        "id": "Menetapkan hierarki tipografi dan status perangkat yang mudah dipindai.",
+        "en": "Established clear typographic hierarchy and scannable station availability states."
+      },
+      "result": {
+        "id": "Prototype interaktif siap diuji sebelum tahap implementasi kode.",
+        "en": "Interactive prototype ready for usability validation before engineering."
+      }
+    }
+  },
+  {
+    "id": "siakad-smk-bakti-jaya",
+    "category": "full-stack",
+    "featured": false,
+    "year": "2024",
+    "title": {
+      "id": "SIAKAD SMK Bakti Jaya",
+      "en": "SMK Bakti Jaya Academic System"
+    },
+    "problem": {
+      "id": "Data akademik sekolah perlu dikelola terstruktur agar siswa, jadwal, dan laporan tidak tercecer.",
+      "en": "Academic records need a structured system so student data, schedules, and reports stay unified."
+    },
+    "role": {
+      "id": "Analisis & perancangan sistem tim",
+      "en": "Team system analysis & design"
+    },
+    "status": {
+      "id": "Arsitektur & modul akademik",
+      "en": "Architecture & core modules"
+    },
+    "teamNote": {
+      "id": "Kerja kelompok · seluruh contoh tampilan memakai data dummy.",
+      "en": "Group project · all preview records use dummy data."
+    },
+    "highlights": {
+      "id": ["Analisis kebutuhan sistem", "Perancangan ERD relasional", "Pola arsitektur MVC"],
+      "en": ["Requirements analysis", "Relational ERD design", "MVC architecture pattern"]
+    },
+    "tech": ["PHP Native MVC", "MySQL"],
+    "urlDemo": null,
+    "urlCode": null,
+    "caseStudy": {
+      "problem": {
+        "id": "Pengelolaan manual menyulitkan pencarian data dan berisiko menimbulkan duplikasi.",
+        "en": "Manual administration slows record lookups and invites duplication."
+      },
+      "designProcess": {
+        "id": "Analisis proses berjalan, pemodelan use case dan ERD, lalu pemetaan struktur MVC.",
+        "en": "Process analysis, use-case & ERD modeling, followed by clean MVC mapping."
+      },
+      "technicalChallenges": {
+        "id": "Menjaga relasi tabel MySQL antar siswa, guru, kelas, dan mata pelajaran tetap konsisten.",
+        "en": "Keeping MySQL relationships normalized across students, teachers, classes, and subjects."
+      },
+      "solution": {
+        "id": "Pemisahan Model-View-Controller pada PHP Native dengan data dummy terstruktur.",
+        "en": "Native PHP MVC separation tested with structured dummy data."
+      },
+      "result": {
+        "id": "Rancangan sistem dan fondasi basis data siap dikembangkan ke tahap produksi.",
+        "en": "System blueprint and relational schema ready for school implementation."
+      }
+    }
+  },
+  {
+    "id": "project-01",
+    "category": "full-stack",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Project-01 — Restoran TUI",
+      "en": "Project-01 — Restaurant TUI"
+    },
+    "problem": {
+      "id": "Latihan dasar pemrograman untuk mencatat transaksi penjualan dan pembelian restoran secara cepat lewat antarmuka terminal.",
+      "en": "Foundational CLI project tracking restaurant sales and purchases efficiently from the terminal."
+    },
+    "role": {
+      "id": "Pengembangan mandiri (GitHub · radelarvino/Project-01)",
+      "en": "Solo developer (GitHub · radelarvino/Project-01)"
+    },
+    "status": {
+      "id": "Selesai · proyek akhir Dasar Pemrograman",
+      "en": "Completed · capstone project"
+    },
+    "teamNote": {
+      "id": "Disinkronkan dari repositori GitHub radelarvino/Project-01 (proyek akhir Dasar Pemrograman).",
+      "en": "Synced from GitHub repository radelarvino/Project-01 (Programming Fundamentals final project)."
+    },
+    "highlights": {
+      "id": ["Antarmuka terminal (TUI)", "Pencatatan penjualan & pembelian", "Logika dasar Python terstruktur"],
+      "en": ["Terminal UI workflow", "Sales & purchase logging", "Structured core Python logic"]
+    },
+    "tech": ["Python", "CLI / TUI"],
+    "urlDemo": null,
+    "urlCode": "https://github.com/radelarvino/Project-01",
+    "caseStudy": {
+      "problem": {
+        "id": "Pencatatan pesanan dan pembelian bahan restoran sederhana membutuhkan alur hitung total yang akurat dan tidak berulang.",
+        "en": "Recording restaurant orders and supply purchases requires clean, accurate calculation flows."
+      },
+      "designProcess": {
+        "id": "Merancang menu berbasis teks yang jelas agar pengguna terminal dapat memilih aksi dengan cepat.",
+        "en": "Structured clear text-based menus for fast keyboard-driven operation."
+      },
+      "technicalChallenges": {
+        "id": "Menangani validasi input pengguna dan menjaga alur transaksi tetap rapi di semester awal perkuliahan.",
+        "en": "Handling input validation cleanly while keeping transaction state organized."
+      },
+      "solution": {
+        "id": "Memecah logika menu, transaksi, dan rekap ke dalam fungsi Python modular.",
+        "en": "Separated menu navigation, transaction handling, and totals into modular Python functions."
+      },
+      "result": {
+        "id": "Menjadi fondasi logika pemrograman sebelum berlanjut ke pengembangan web penuh.",
+        "en": "Solid programming foundation leading directly into full-stack web engineering."
+      }
+    }
+  }
+]

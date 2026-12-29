@@ -1,0 +1,65 @@
+[
+  {
+    "name": "undangan-instant",
+    "html_url": "https://github.com/radelarvino/undangan-instant",
+    "demo_url": "https://radelarvino.github.io/undangan-instant/",
+    "language": "TypeScript",
+    "languages": ["TypeScript", "CSS", "PLpgSQL", "JavaScript"],
+    "description": "Platform undangan pernikahan online (Next.js) dengan demo statis di GitHub Pages",
+    "updated_at": "2026-12-22"
+  },
+  {
+    "name": "wedding-invitation",
+    "html_url": "https://github.com/radelarvino/wedding-invitation",
+    "demo_url": "https://radelarvino.github.io/wedding-invitation/",
+    "language": "CSS",
+    "languages": ["CSS", "JavaScript", "HTML", "Shell"],
+    "description": "Undangan pernikahan satu halaman dengan sampul personal, animasi masuk 3D, dan RSVP terhubung Google Spreadsheet via Apps Script",
+    "updated_at": "2026-12-28"
+  },
+  {
+    "name": "photobox",
+    "html_url": "https://github.com/radelarvino/photobox",
+    "demo_url": "https://radelarvino.github.io/photobox/",
+    "language": "JavaScript",
+    "languages": ["JavaScript", "CSS", "HTML"],
+    "description": "Photobox web: photobooth kertas multi-hiasan (F1-F11) dengan edit-ulang hiasan, mode multi-cetak, dan mode kiosk mandiri",
+    "updated_at": "2026-12-29"
+  },
+  {
+    "name": "Vincode-QR-Generator",
+    "html_url": "https://github.com/radelarvino/Vincode-QR-Generator",
+    "demo_url": "https://vincode-qr-generator.vercel.app",
+    "language": "JavaScript",
+    "languages": ["JavaScript", "CSS", "HTML"],
+    "description": "Aplikasi web generator dan pemindai QR Code berbasis browser tanpa server tambahan",
+    "updated_at": "2026-08-31"
+  },
+  {
+    "name": "finsight",
+    "html_url": "https://github.com/radelarvino/finsight",
+    "demo_url": "https://radelarvino.github.io/finsight/",
+    "language": "TypeScript",
+    "languages": ["TypeScript", "CSS", "JavaScript"],
+    "description": "Visualisasi data keuangan dan performa departemen perusahaan berbasis Next.js, Prisma, PostgreSQL, dan Recharts",
+    "updated_at": "2026-08-14"
+  },
+  {
+    "name": "Administration-employee",
+    "html_url": "https://github.com/radelarvino/Administration-employee",
+    "demo_url": null,
+    "language": "Python",
+    "languages": ["Python", "HTML", "CSS"],
+    "description": "Nexa HR — Sistem pengelolaan karyawan & absensi QR Code berbasis Python Flask dan SQLite",
+    "updated_at": "2026-08-26"
+  },
+  {
+    "name": "Project-01",
+    "html_url": "https://github.com/radelarvino/Project-01",
+    "demo_url": null,
+    "language": "Python",
+    "languages": ["Python"],
+    "description": "Aplikasi pencatatan penjualan dan pembelian restoran (TUI) — Proyek UAS Dasar Pemrograman semester 1 UBSI",
+    "updated_at": "2026-01-03"
+  }
+]

@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "dokumen": "PRD Website Portofolio",
+    "pemilik": "Radel Arvino",
+    "versi": "1.0",
+    "status": "draf",
+    "tanggal": "2026-12-29"
+  },
+  "ringkasan": {
+    "deskripsi": "Website portofolio satu halaman untuk memperkenalkan Radel Arvino sebagai web developer dan membuktikan kemampuannya lewat proyek nyata.",
+    "ciri_khas": "Tesseract (kubus 4 dimensi) berputar di bagian pembuka lalu menjadi peta navigasi. 8 sel tesseract mewakili 8 bagian website."
+  },
+  "tujuan": [
+    "Dalam 10 detik pertama, pengunjung tahu nama, spesialisasi, dan cara melihat karya.",
+    "Setiap proyek menunjukkan hasil, peran, dan proses pengerjaannya.",
+    "Pengunjung bisa menghubungi atau mengunduh CV tanpa mencari-cari."
+  ],
+  "target_pengunjung": [
+    { "tipe": "Perekrut atau pemberi magang", "kebutuhan": ["spesialisasi", "proyek", "CV"] },
+    { "tipe": "Calon klien", "kebutuhan": ["demo", "kontak"] },
+    { "tipe": "Dosen dan teman", "kebutuhan": ["proses", "tech stack"] }
+  ],
+  "arah_desain": {
+    "desain_5_0": "Berpusat pada manusia (terinspirasi Society 5.0), imersif, dan menyesuaikan perangkat, tema, serta preferensi gerak. Ini definisi internal proyek, bukan standar resmi.",
+    "empat_dimensi": "Lebar, tinggi, kedalaman, ditambah waktu (bentuk berubah mengikuti scroll, kursor, atau sentuhan).",
+    "prinsip": "Hanya tesseract yang dibuat mencolok, bagian lain tenang agar mudah dibaca.",
+    "warna": [
+      { "nama": "Kobalt malam", "hex": "#0A1240", "pemakaian": "latar mode gelap, teks mode terang" },
+      { "nama": "Kobalt permukaan", "hex": "#151F5C", "pemakaian": "panel dan kartu mode gelap" },
+      { "nama": "Putih kabut", "hex": "#EEF0FA", "pemakaian": "teks mode gelap, latar mode terang" },
+      { "nama": "Sian", "hex": "#5CE1E6", "pemakaian": "lapisan dekat dan aksi utama mode gelap" },
+      { "nama": "Magenta", "hex": "#FF5FA2", "pemakaian": "lapisan jauh" }
+    ],
+    "aturan_mode_terang": "Sian dan magenta hanya untuk dekorasi; tombol dan teks memakai kobalt.",
+    "tipografi": {
+      "judul": "Bricolage Grotesque",
+      "isi": "Instrument Sans",
+      "sumber": "Google Fonts"
+    },
+    "tata_letak_pembuka": {
+      "navigasi": ["nama", "Tentang", "Karya", "Kontak", "tombol tema", "tombol jeda"],
+      "desktop": "Judul dan tombol di kiri, tesseract di kanan.",
+      "ponsel": "Tesseract di atas teks, menu diringkas menjadi satu tombol.",
+      "judul": "Web developer yang membuat antarmuka terasa hidup",
+      "tombol": ["Lihat karya", "Unduh CV"]
+    }
+  },
+  "struktur_halaman": [
+    { "sel": 1, "id": "beranda", "judul": "Beranda", "isi": "nama, peran, tesseract", "aksi": ["Lihat karya", "Unduh CV"] },
+    { "sel": 2, "id": "tentang", "judul": "Tentang", "isi": "data diri singkat dan foto", "aksi": ["Unduh CV"] },
+    { "sel": 3, "id": "motivasi", "judul": "Motivasi", "isi": "alasan menekuni web development", "aksi": [] },
+    { "sel": 4, "id": "spesialisasi", "judul": "Spesialisasi", "isi": "bidang utama dan pendukung", "aksi": ["Lihat proyek terkait"] },
+    { "sel": 5, "id": "tech-stack", "judul": "Tech stack", "isi": "teknologi per kategori", "aksi": [] },
+    { "sel": 6, "id": "portofolio", "judul": "Portofolio", "isi": "preview proyek dan studi kasus", "aksi": ["Demo", "Lihat kode"] },
+    { "sel": 7, "id": "perjalanan", "judul": "Perjalanan", "isi": "pendidikan, pengalaman, sertifikat, organisasi", "aksi": [] },
+    { "sel": 8, "id": "kontak", "judul": "Kontak", "isi": "formulir dan tautan sosial", "aksi": ["Kirim pesan"] }
+  ],
+  "konten": {
+    "data_diri": {
+      "nama": "Radel Arvino",
+      "bio_draf": "Halo, saya Radel Arvino, mahasiswa Informatika di Universitas Bina Sarana Informatika. Saya membuat website interaktif dan merancang antarmuka yang nyaman dipakai di ponsel maupun desktop.",
+      "foto": null,
+      "domisili": null,
+      "status": null,
+      "jangan_ditampilkan": ["NIM", "alamat lengkap", "tanggal lahir"]
+    },
+    "motivasi_draf": "Saya suka web development karena hasilnya bisa dibuka dan dipakai siapa saja lewat satu tautan. Yang saya kejar bukan sekadar web yang berjalan, tetapi web yang cepat, mudah dipahami, dan meninggalkan kesan.",
+    "spesialisasi_usulan": [
+      { "tingkat": "utama", "bidang": "Front-end interaktif", "bukti": "layout responsif dan animasi pada undangan digital" },
+      { "tingkat": "pendukung", "bidang": "UI/UX design", "bukti": "Design Thinking, wireframe, prototype Figma" },
+      { "tingkat": "pelengkap", "bidang": "Integrasi data", "bukti": "Google Apps Script, PHP, MySQL" }
+    ],
+    "tech_stack": {
+      "front_end": ["HTML5", "CSS3", "JavaScript"],
+      "back_end_dan_data": ["PHP (MVC)", "Python", "MySQL", "Google Apps Script"],
+      "desain": ["Figma", "Canva"],
+      "publikasi": ["GitHub", "GitHub Pages"],
+      "jaringan_pelengkap": ["MikroTik", "Cisco Packet Tracer"],
+      "sedang_dipelajari_perlu_konfirmasi": ["Next.js", "Tailwind CSS", "Supabase"],
+      "aturan": "Tampilkan hanya yang dikuasai, tanpa bar persentase kemampuan."
+    },
+    "portofolio": {
+      "isi_kartu": ["gambar atau video pendek", "judul", "masalah yang diselesaikan", "peran", "teknologi", "status", "tombol demo", "tombol kode"],
+      "proyek": [
+        {
+          "id": "undangan-digital",
+          "judul": "Undangan pernikahan digital",
+          "unggulan": true,
+          "sorotan": ["sampul beranimasi", "RSVP", "tampilan responsif"],
+          "teknologi": ["HTML", "CSS", "JavaScript", "Google Apps Script"],
+          "peran": null,
+          "url_demo": "https://radelarvino.github.io/wedding-invitation",
+          "url_kode": null,
+          "catatan": "Minta izin mempelai atau buat versi demo dengan data dummy. Pastikan repo tidak memuat data tamu sebelum ditautkan."
+        },
+        {
+          "id": "byte-gaming-center",
+          "judul": "UI/UX Byte Gaming Center",
+          "unggulan": false,
+          "sorotan": ["riset", "wireframe", "prototype"],
+          "teknologi": ["Figma"],
+          "peran": null,
+          "url_demo": null,
+          "url_kode": null,
+          "catatan": "Kerja kelompok 5 orang."
+        },
+        {
+          "id": "siakad-smk-bakti-jaya",
+          "judul": "SIAKAD SMK Bakti Jaya",
+          "unggulan": false,
+          "sorotan": ["analisis sistem", "perancangan sistem"],
+          "teknologi": ["PHP Native MVC", "MySQL"],
+          "peran": null,
+          "url_demo": null,
+          "url_kode": null,
+          "catatan": "Kerja kelompok; gunakan data dummy."
+        },
+        {
+          "id": "sistem-sekolah",
+          "judul": "Sistem informasi sekolah",
+          "unggulan": false,
+          "sorotan": ["presensi", "nilai", "SPP"],
+          "teknologi": ["HTML", "CSS", "Python", "MySQL"],
+          "peran": null,
+          "url_demo": null,
+          "url_kode": null,
+          "catatan": "Tampilkan hanya jika sudah berjalan."
+        }
+      ],
+      "studi_kasus_unggulan": ["masalah", "proses desain", "tantangan teknis", "solusi", "hasil"]
+    },
+    "perjalanan": {
+      "isi": ["pendidikan", "proyek penting per tahun", "sertifikat", "organisasi"],
+      "aturan": "Isi hanya yang benar-benar ada."
+    },
+    "kontak": {
+      "formulir": ["nama", "email", "pesan"],
+      "email_publik": null,
+      "github": "https://github.com/radelarvino",
+      "linkedin": null,
+      "whatsapp_opsional": null,
+      "cv_pdf": null
+    }
+  },
+  "motion_graphics": {
+    "tesseract": {
+      "geometri": { "titik": 16, "garis": 32, "sel": 8 },
+      "implementasi": "Rotasi pada bidang XW dan YW, proyeksi 4D ke 3D lalu ke 2D, digambar dengan Canvas 2D."
+    },
+    "elemen": [
+      { "nama": "Tesseract", "gerak": "rotasi 4D dan miring mengikuti kursor", "pemicu": ["otomatis", "kursor", "sentuhan"], "gerak_dikurangi": "gambar SVG diam" },
+      { "nama": "Pembuka ke konten", "gerak": "sel tesseract terurai menjadi menu 8 bagian", "pemicu": ["scroll"], "gerak_dikurangi": "menu biasa" },
+      { "nama": "Navigasi sel", "gerak": "sel bagian aktif menyala", "pemicu": ["scroll"], "gerak_dikurangi": "penanda warna" },
+      { "nama": "Tech stack", "gerak": "tiga lapisan kedalaman dengan parallax", "pemicu": ["scroll", "kursor"], "gerak_dikurangi": "grid diam" },
+      { "nama": "Kartu proyek", "gerak": "miring 3D lalu terbuka menjadi studi kasus", "pemicu": ["kursor", "klik"], "gerak_dikurangi": "langsung terbuka" },
+      { "nama": "Perjalanan", "gerak": "garis waktu tergambar bertahap", "pemicu": ["scroll"], "gerak_dikurangi": "langsung tampil" },
+      { "nama": "Formulir", "gerak": "tombol berubah menjadi status terkirim", "pemicu": ["kirim"], "gerak_dikurangi": "teks status" }
+    ],
+    "aturan": [
+      "Scroll tetap normal, tidak dibajak, dan tanpa loading screen panjang.",
+      "Sediakan tombol jeda dan patuhi prefers-reduced-motion.",
+      "Animasi elemen halaman hanya memakai transform dan opacity.",
+      "Render berhenti saat tab tidak aktif atau tesseract di luar layar."
+    ]
+  },
+  "kebutuhan_fungsional": [
+    { "id": "F-01", "fitur": "Navigasi", "prioritas": "P0", "diterima_jika": "setiap menu menuju bagian yang benar, termasuk dengan keyboard" },
+    { "id": "F-02", "fitur": "Tesseract pembuka", "prioritas": "P0", "diterima_jika": "lancar di ponsel dan desktop, punya gambar cadangan" },
+    { "id": "F-03", "fitur": "Galeri dan detail proyek", "prioritas": "P0", "diterima_jika": "minimal 3 proyek, demo dan kode terbuka di tab baru, tombol disembunyikan jika URL kosong" },
+    { "id": "F-04", "fitur": "Formulir kontak", "prioritas": "P0", "diterima_jika": "pesan tersimpan, divalidasi di server, punya anti-spam" },
+    { "id": "F-05", "fitur": "Unduh CV", "prioritas": "P0", "diterima_jika": "file PDF terunduh" },
+    { "id": "F-06", "fitur": "Jeda animasi", "prioritas": "P0", "diterima_jika": "semua gerak berulang berhenti" },
+    { "id": "F-07", "fitur": "Mode terang dan gelap", "prioritas": "P1", "diterima_jika": "mengikuti sistem, pilihan tersimpan" },
+    { "id": "F-08", "fitur": "Halaman 404", "prioritas": "P1", "diterima_jika": "ada tautan kembali ke beranda" },
+    { "id": "F-09", "fitur": "Filter proyek", "prioritas": "P2", "diterima_jika": "bisa memilih per kategori" },
+    { "id": "F-10", "fitur": "Bahasa Indonesia dan Inggris", "prioritas": "P2", "diterima_jika": "semua teks berganti" }
+  ],
+  "kebutuhan_non_fungsional": {
+    "performa_ponsel_menengah": { "lcp_maks_detik": 2.5, "inp_maks_ms": 200, "cls_maks": 0.1, "target_fps": 60, "muatan_awal": "di bawah 1 MB" },
+    "aset": "gambar WebP atau AVIF dengan lazy loading",
+    "aksesibilitas": { "acuan": "WCAG 2.2 AA", "kontras_teks_min": "4.5:1", "syarat": ["fokus keyboard terlihat", "teks alternatif gambar"] },
+    "responsif_lebar_uji_px": [360, 768, 1280],
+    "seo": ["judul", "meta description", "gambar Open Graph", "sitemap"],
+    "keamanan_privasi": ["HTTPS", "tanpa kunci rahasia di front-end", "batas kirim formulir", "keterangan data hanya untuk membalas pesan"]
+  },
+  "pendekatan_teknis": {
+    "pilihan": [
+      { "kode": "A", "stack": "Vite, JavaScript murni, GSAP, Canvas", "kelebihan": "dekat dengan yang sudah dipakai, ringan", "kekurangan": "struktur kode harus dijaga sendiri" },
+      { "kode": "B", "stack": "Next.js, Tailwind, Motion, React Three Fiber", "kelebihan": "modern dan mudah dikembangkan", "kekurangan": "lebih berat, perlu menguasai React" },
+      { "kode": "C", "stack": "Framer atau Webflow", "kelebihan": "cepat jadi", "kekurangan": "kurang membuktikan kemampuan coding" }
+    ],
+    "rekomendasi": "A",
+    "stack_terpilih_usulan": {
+      "build": "Vite",
+      "tampilan_dan_logika": ["HTML5", "CSS3", "JavaScript modules"],
+      "animasi_scroll": ["GSAP", "ScrollTrigger"],
+      "grafis_4d": "Canvas 2D",
+      "data_proyek": "projects.json",
+      "formulir": ["Google Apps Script", "Google Sheets"],
+      "hosting": ["Vercel", "GitHub Pages"],
+      "desain": "Figma"
+    }
+  },
+  "tahapan": [
+    { "urutan": 1, "nama": "Konten dan aset", "hasil": ["teks final", "foto", "tangkapan layar proyek", "CV"] },
+    { "urutan": 2, "nama": "Desain", "hasil": ["mockup ponsel dan desktop di Figma", "uji coba tesseract"] },
+    { "urutan": 3, "nama": "Versi statis", "hasil": ["semua bagian terbaca tanpa animasi"] },
+    { "urutan": 4, "nama": "Motion", "hasil": ["tesseract", "parallax", "transisi"] },
+    { "urutan": 5, "nama": "Pengujian", "hasil": ["Lighthouse", "ponsel asli", "keyboard", "mode gerak dikurangi"] },
+    { "urutan": 6, "nama": "Rilis", "hasil": ["domain", "gambar pratinjau tautan", "analitik ringan"] }
+  ],
+  "kriteria_selesai": [
+    "Semua fitur P0 lolos.",
+    "Lighthouse ponsel: Performance minimal 85, Accessibility minimal 95, SEO minimal 90.",
+    "Rapi pada lebar 360 sampai 1440 px tanpa scroll horizontal.",
+    "Konten tetap terbaca jika animasi gagal dimuat.",
+    "Tidak ada data pribadi orang lain yang tampil tanpa izin."
+  ],
+  "di_luar_lingkup_v1": ["blog", "panel admin", "login", "testimoni (tambahkan jika sudah ada yang asli)"],
+  "perlu_dilengkapi": [
+    "foto, bio, dan motivasi versi pemilik",
+    "spesialisasi dan tech stack final",
+    "peran di setiap proyek kelompok",
+    "email publik, LinkedIn, dan CV PDF",
+    "izin atau data dummy untuk demo undangan",
+    "nama domain dan status magang atau freelance"
+  ]
+}

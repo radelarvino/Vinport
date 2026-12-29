@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Radel A. — Web Developer &amp; Antarmuka Interaktif</title>
+    <meta
+      name="description"
+      content="Portofolio semi-anonim Radel A., pengembang web dan desainer antarmuka. Jelajahi proyek nyata, studi kasus UI/UX, tech stack, serta CV ringkas."
+    />
+    <meta name="author" content="Radel A." />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0A1240" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F4F2EC" media="(prefers-color-scheme: light)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Radel A." />
+    <meta property="og:title" content="Radel A. — Web Developer &amp; Antarmuka Interaktif" />
+    <meta
+      property="og:description"
+      content="Portofolio semi-anonim Radel A., pengembang web dan desainer antarmuka. Jelajahi proyek nyata, studi kasus UI/UX, serta CV ringkas."
+    />
+    <meta property="og:image" content="/og-image.svg" />
+    <meta property="og:locale" content="id_ID" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Radel A. — Web Developer &amp; Antarmuka Interaktif" />
+    <meta
+      name="twitter:description"
+      content="Portofolio interaktif dengan visualisasi tesseract 4D otonom, studi kasus proyek web nyata, dan kontak langsung."
+    />
+    <meta name="twitter:image" content="/og-image.svg" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('radel_theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          var theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'dark');
+          if (stored === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else if (stored === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else if (prefersDark) {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+          var lang = localStorage.getItem('radel_lang');
+          if (lang === 'en' || lang === 'id') {
+            document.documentElement.lang = lang;
+          }
+        } catch (e) {}
+      })();
+    </script>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Radel A.",
+        "jobTitle": "Web Developer",
+        "sameAs": ["https://github.com/radelarvino"],
+        "knowsAbout": [
+          "HTML5",
+          "CSS3",
+          "JavaScript",
+          "PHP MVC",
+          "Python",
+          "MySQL",
+          "Google Apps Script",
+          "UI/UX Design",
+          "Figma"
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

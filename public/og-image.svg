@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" fill="none">
+  <rect width="1200" height="630" fill="#0A1240"/>
+  <rect x="760" y="135" width="320" height="320" stroke="#FF5FA2" stroke-width="3" stroke-opacity="0.65"/>
+  <rect x="840" y="215" width="160" height="160" stroke="#5CE1E6" stroke-width="3.5"/>
+  <line x1="760" y1="135" x2="840" y2="215" stroke="#EEF0FA" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="1080" y1="135" x2="1000" y2="215" stroke="#EEF0FA" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="760" y1="455" x2="840" y2="375" stroke="#EEF0FA" stroke-width="2" stroke-opacity="0.5"/>
+  <line x1="1080" y1="455" x2="1000" y2="375" stroke="#EEF0FA" stroke-width="2" stroke-opacity="0.5"/>
+  <polygon points="790,195 1050,155 1015,435 775,400" stroke="#5CE1E6" stroke-width="1.5" stroke-opacity="0.35"/>
+  <circle cx="840" cy="215" r="5" fill="#5CE1E6"/>
+  <circle cx="1000" cy="215" r="5" fill="#5CE1E6"/>
+  <circle cx="840" cy="375" r="5" fill="#5CE1E6"/>
+  <circle cx="1000" cy="375" r="5" fill="#5CE1E6"/>
+  <circle cx="760" cy="135" r="4" fill="#FF5FA2"/>
+  <circle cx="1080" cy="135" r="4" fill="#FF5FA2"/>
+  <circle cx="760" cy="455" r="4" fill="#FF5FA2"/>
+  <circle cx="1080" cy="455" r="4" fill="#FF5FA2"/>
+  <text x="96" y="210" fill="#5CE1E6" font-family="system-ui, sans-serif" font-size="24" font-weight="600" letter-spacing="2">RADEL A.</text>
+  <text x="96" y="286" fill="#EEF0FA" font-family="system-ui, sans-serif" font-size="58" font-weight="700">Web developer yang</text>
+  <text x="96" y="354" fill="#EEF0FA" font-family="system-ui, sans-serif" font-size="58" font-weight="700">membuat antarmuka</text>
+  <text x="96" y="422" fill="#EEF0FA" font-family="system-ui, sans-serif" font-size="58" font-weight="700">terasa hidup</text>
+  <text x="96" y="492" fill="#9FA9D6" font-family="system-ui, sans-serif" font-size="24">Portofolio semi-anonim · Tesseract 4D otonom · Studi kasus nyata</text>
+</svg>
