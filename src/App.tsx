@@ -107,7 +107,17 @@ export default function App() {
   const timelineListRef = useRef<HTMLOListElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const t = COPY[language];
-  const isNotFound = pathname !== '/' && pathname !== '/index.html';
+  const isNotFound = (() => {
+    const clean = pathname.replace(/\/+$/, '') || '/';
+    if (clean === '/' || clean === '/index.html') return false;
+    if (typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')) {
+      const segs = clean.split('/').filter(Boolean);
+      if (segs.length === 1 || (segs.length === 2 && segs[1] === 'index.html')) {
+        return false;
+      }
+    }
+    return true;
+  })();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -294,8 +304,12 @@ export default function App() {
   };
 
   const handleBackHome = () => {
-    window.history.pushState({}, '', '/');
-    setPathname('/');
+    const home =
+      typeof window !== 'undefined' && window.location.hostname.endsWith('.github.io')
+        ? `/${window.location.pathname.split('/').filter(Boolean)[0] || ''}/`
+        : '/';
+    window.history.pushState({}, '', home);
+    setPathname(home);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
