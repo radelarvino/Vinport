@@ -78,6 +78,16 @@ interface SpeechRecognitionInstance {
   stop: () => void;
 }
 
+function isSafeActionUrl(url: string | undefined): url is string {
+  if (!url) return false;
+  try {
+    const parsed = new URL(url, window.location.origin);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
 function getSpeechRecognitionCtor(): (new () => SpeechRecognitionInstance) | null {
   if (typeof window === 'undefined') return null;
   const win = window as unknown as {
@@ -308,10 +318,13 @@ export function JarvisAssistant({
     setInput('');
     setLoading(true);
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 25_000);
     try {
       const res = await fetch('/api/jarvis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           message: trimmed,
           language,
@@ -378,6 +391,7 @@ export function JarvisAssistant({
         },
       ]);
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   };
@@ -455,7 +469,7 @@ export function JarvisAssistant({
         </a>
       );
     }
-    if ((act.type === 'open_github' || act.type === 'open_demo') && act.url) {
+    if ((act.type === 'open_github' || act.type === 'open_demo') && isSafeActionUrl(act.url)) {
       return (
         <a
           key={`${act.type}-${idx}`}
@@ -491,7 +505,7 @@ export function JarvisAssistant({
         aria-expanded={isOpen}
         aria-controls="jarvis-panel"
         aria-label={isOpen ? t.close : t.buttonLabel}
-        className="fixed bottom-4 right-4 z-40 h-12 sm:h-13 px-3.5 sm:px-4 rounded-full bg-[#090F36]/92 dark:bg-[#0B144A]/92 border border-[#5CE1E6]/45 text-[#EEF0FA] shadow-[0_12px_36px_-10px_rgba(92,225,230,0.48)] backdrop-blur-md flex items-center gap-2.5 cursor-pointer hover:border-[#F5B942]/75 transition-all duration-200 whitespace-nowrap"
+        className="fixed bottom-4 right-4 z-40 h-12 sm:h-13 px-3.5 sm:px-4 rounded-full bg-[#0a0f1e]/92 dark:bg-[#0c1324]/92 border border-[#64DBE2]/45 text-[#F1EFE9] shadow-[0_12px_36px_-10px_rgba(100,219,226,0.34)] backdrop-blur-md flex items-center gap-2.5 cursor-pointer hover:border-[#E6AD4A]/75 transition-all duration-200 whitespace-nowrap"
       >
         <svg
           viewBox="0 0 36 36"
@@ -499,9 +513,9 @@ export function JarvisAssistant({
           fill="none"
           aria-hidden="true"
         >
-          <circle cx="18" cy="18" r="15" stroke="#5CE1E6" strokeOpacity="0.65" strokeWidth="1.5" strokeDasharray="8 4" />
-          <circle cx="18" cy="18" r="10.5" stroke="#F5B942" strokeOpacity="0.82" strokeWidth="1.6" strokeDasharray="16 8" />
-          <polygon points="18,22.5 13.5,14.5 22.5,14.5" stroke="#EEF0FA" strokeWidth="1.3" fill="rgba(92,225,230,0.35)" />
+          <circle cx="18" cy="18" r="15" stroke="#64DBE2" strokeOpacity="0.68" strokeWidth="1.5" strokeDasharray="8 4" />
+          <circle cx="18" cy="18" r="10.5" stroke="#E6AD4A" strokeOpacity="0.86" strokeWidth="1.6" strokeDasharray="16 8" />
+          <polygon points="18,22.5 13.5,14.5 22.5,14.5" stroke="#F1EFE9" strokeWidth="1.3" fill="rgba(100,219,226,0.32)" />
         </svg>
         <span className="font-display font-semibold text-xs tracking-wider">J.A.R.V.I.S.</span>
       </button>
@@ -513,7 +527,7 @@ export function JarvisAssistant({
           role="dialog"
           aria-modal="false"
           aria-label="J.A.R.V.I.S. Web Assistant"
-          className="fixed bottom-20 right-4 z-50 w-[calc(100vw-2rem)] max-w-[420px] h-[min(580px,76vh)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-xl shadow-[0_24px_60px_-16px_rgba(4,7,28,0.68)] flex flex-col overflow-hidden text-[var(--text-primary)]"
+          className="fixed bottom-20 right-4 z-50 w-[calc(100vw-2rem)] max-w-[420px] h-[min(580px,76vh)] rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-xl shadow-[0_24px_60px_-16px_rgba(0,0,0,0.72)] flex flex-col overflow-hidden text-[var(--text-primary)]"
         >
           {/* Header */}
           <div className="px-4 py-3.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
@@ -524,9 +538,9 @@ export function JarvisAssistant({
                 fill="none"
                 aria-hidden="true"
               >
-                <circle cx="18" cy="18" r="15" stroke="#5CE1E6" strokeWidth="1.4" strokeDasharray="10 5" />
-                <circle cx="18" cy="18" r="10" stroke="#F5B942" strokeWidth="1.4" strokeDasharray="12 6" />
-                <circle cx="18" cy="18" r="3.8" fill="#5CE1E6" />
+                <circle cx="18" cy="18" r="15" stroke="#64DBE2" strokeWidth="1.4" strokeDasharray="10 5" />
+                <circle cx="18" cy="18" r="10" stroke="#E6AD4A" strokeWidth="1.4" strokeDasharray="12 6" />
+                <circle cx="18" cy="18" r="3.8" fill="#64DBE2" />
               </svg>
               <div className="min-w-0">
                 <h2 className="font-display font-bold text-sm tracking-wide text-[var(--text-primary)]">

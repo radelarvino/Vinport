@@ -11,6 +11,7 @@ interface HeaderProps {
   onToggleTheme: () => void;
   onToggleLanguage: () => void;
   onNavigate: (sectionId: string, cell: number) => void;
+  introPhase?: 'core' | 'reveal' | 'done';
 }
 
 export function Header({
@@ -20,6 +21,7 @@ export function Header({
   onToggleTheme,
   onToggleLanguage,
   onNavigate,
+  introPhase = 'done',
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -53,9 +55,16 @@ export function Header({
     onNavigate(id, cell);
   };
 
+  const navHidden = introPhase === 'core';
+
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-colors duration-200 ${
+      aria-hidden={navHidden || undefined}
+      className={`sticky top-0 z-40 w-full transition-[background-color,border-color,opacity,transform] ${
+        navHidden
+          ? 'duration-200 opacity-0 -translate-y-4 pointer-events-none'
+          : 'duration-700 ease-out opacity-100 translate-y-0'
+      } ${
         scrolled
           ? 'bg-[var(--header-bg)] backdrop-blur-lg border-b border-[var(--border-subtle)]'
           : 'bg-transparent border-b border-transparent'

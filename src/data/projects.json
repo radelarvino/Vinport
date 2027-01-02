@@ -55,6 +55,61 @@
     }
   },
   {
+    "id": "vinport",
+    "category": "front-end",
+    "featured": false,
+    "year": "2026",
+    "title": {
+      "id": "Vinport — Portofolio Interaktif 4D",
+      "en": "Vinport — 4D Interactive Portfolio"
+    },
+    "problem": {
+      "id": "Menampilkan karya pengembangan web dan studi kasus secara memikat dengan identitas visual yang berbeda dari template portofolio biasa.",
+      "en": "Showcasing web engineering work and case studies with a distinctive visual identity beyond standard portfolio templates."
+    },
+    "role": {
+      "id": "Front-end & WebGL (GitHub · radelarvino/Vinport)",
+      "en": "Front-end & WebGL (GitHub · radelarvino/Vinport)"
+    },
+    "status": {
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
+    },
+    "teamNote": {
+      "id": "Disinkronkan langsung dari repositori GitHub radelarvino/Vinport dan terpasang di GitHub Pages.",
+      "en": "Synced directly from GitHub repository radelarvino/Vinport and deployed on GitHub Pages."
+    },
+    "highlights": {
+      "id": ["Visualisasi 4D Tesseract & efek optik", "Tema gelap/terang & dwibahasa (ID/EN)", "Integrasi langsung GitHub API"],
+      "en": ["4D Tesseract & optical shaders", "Dark/light theme & bilingual (ID/EN)", "Live GitHub API integration"]
+    },
+    "tech": ["React", "TypeScript", "Tailwind CSS", "Three.js", "Vite"],
+    "urlDemo": "https://radelarvino.github.io/Vinport/",
+    "urlCode": "https://github.com/radelarvino/Vinport",
+    "caseStudy": {
+      "problem": {
+        "id": "Portofolio web sering terlihat seragam sehingga kurang menggambarkan eksplorasi animasi interaktif dan kerapian arsitektur kode.",
+        "en": "Developer portfolios often feel generic and fail to convey interactive motion craft and engineering polish."
+      },
+      "designProcess": {
+        "id": "Merancang tata letak 8 bagian dengan pusat perhatian tunggal pada proyeksi tesseract 4D sambil menjaga teks tetap lega dan nyaman dibaca.",
+        "en": "Structured an 8-section editorial layout centered on an autonomous 4D tesseract while preserving calm readability."
+      },
+      "technicalChallenges": {
+        "id": "Menjaga animasi grafis tetap halus di berbagai perangkat, mendukung pengurangan gerak, serta menyinkronkan data repositori secara aman.",
+        "en": "Keeping 3D/4D rendering fluid across devices, honoring reduced-motion preferences, and safely syncing live repository data."
+      },
+      "solution": {
+        "id": "Menggabungkan React, TypeScript, dan Three.js dengan pemuatan ringan, kontrol jeda gerak, serta endpoint server untuk sinkronisasi repositori.",
+        "en": "Combined React, TypeScript, and Three.js with optimized bundling, motion controls, and a cached backend GitHub sync endpoint."
+      },
+      "result": {
+        "id": "Portofolio interaktif yang aktif di GitHub Pages dan terintegrasi langsung dengan daftar repositori GitHub.",
+        "en": "Interactive portfolio live on GitHub Pages and integrated directly with the GitHub repository feed."
+      }
+    }
+  },
+  {
     "id": "photobox",
     "category": "front-end",
     "featured": false,
@@ -237,12 +292,12 @@
       "en": "Front-end & RSVP integration"
     },
     "status": {
-      "id": "Rilis · demo tersedia",
-      "en": "Live · demo available"
+      "id": "Rilis · demo & kode tersedia",
+      "en": "Live · demo & source available"
     },
     "teamNote": {
-      "id": "Tautan repositori disembunyikan di halaman ini sesuai prinsip privasi PRD sampai data tamu dipastikan terpisah.",
-      "en": "Repository link stays hidden per PRD privacy guidelines until guest data is confirmed sanitized."
+      "id": "Disinkronkan dari repositori GitHub publik radelarvino/wedding-invitation.",
+      "en": "Synced from public GitHub repository radelarvino/wedding-invitation."
     },
     "highlights": {
       "id": ["Sampul beranimasi masuk 3D", "Verifikasi kode tamu & RSVP", "Dashboard panitia Google Sheets"],
@@ -250,7 +305,7 @@
     },
     "tech": ["HTML5", "CSS3", "JavaScript", "Google Apps Script"],
     "urlDemo": "https://radelarvino.github.io/wedding-invitation/",
-    "urlCode": null,
+    "urlCode": "https://github.com/radelarvino/wedding-invitation",
     "caseStudy": {
       "problem": {
         "id": "Undangan gambar statis sulit diperbarui ketika jadwal berubah dan menyulitkan pencatatan daftar hadir tamu.",

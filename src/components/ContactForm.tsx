@@ -62,10 +62,13 @@ export function ContactForm({ language, draftMessage }: ContactFormProps) {
 
     setStatus('loading');
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15_000);
     try {
       const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
         body: JSON.stringify({
           name: trimmedName,
           email: trimmedEmail,
@@ -106,6 +109,8 @@ export function ContactForm({ language, draftMessage }: ContactFormProps) {
     } catch {
       setStatus('error');
       setFeedback(t.errors.generic);
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 

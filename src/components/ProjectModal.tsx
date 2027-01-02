@@ -55,7 +55,7 @@ export function ProjectModal({ project, language, onClose }: ProjectModalProps) 
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#0A1240]/75 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#060914]/80 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-title"

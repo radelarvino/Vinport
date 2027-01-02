@@ -126,6 +126,165 @@ const HEX_VERTS: [number, number][] = Array.from({ length: 6 }, (_, i) => {
   return [Math.cos(a), Math.sin(a)];
 });
 
+type Vec4 = [number, number, number, number];
+
+const TESSERACT_VERTS: Vec4[] = Array.from({ length: 16 }, (_, i) => [
+  i & 1 ? 1 : -1,
+  i & 2 ? 1 : -1,
+  i & 4 ? 1 : -1,
+  i & 8 ? 1 : -1,
+]);
+
+const TESSERACT_EDGES: [number, number][] = [];
+for (let i = 0; i < 16; i++) {
+  for (let j = i + 1; j < 16; j++) {
+    const diff = i ^ j;
+    if (diff !== 0 && (diff & (diff - 1)) === 0) {
+      TESSERACT_EDGES.push([i, j]);
+    }
+  }
+}
+
+interface DriftingTesseract {
+  baseX: number;
+  baseY: number;
+  ampX: number;
+  ampY: number;
+  freqX: number;
+  freqY: number;
+  phaseX: number;
+  phaseY: number;
+  sizeRatio: number; // fraction of min(w, h)
+  rotXW: number;
+  rotYW: number;
+  rotZW: number;
+  rotXZ: number;
+  phaseRot: number;
+  primaryTint: LibraStar['tint'];
+  secondaryTint: LibraStar['tint'];
+  alphaScale: number;
+}
+
+// 5 autonomous 4D tesseracts drifting smoothly across the entire viewport background
+const DRIFTING_TESSERACTS: DriftingTesseract[] = [
+  {
+    baseX: 0.22,
+    baseY: 0.28,
+    ampX: 0.16,
+    ampY: 0.18,
+    freqX: 0.19,
+    freqY: 0.14,
+    phaseX: 0.3,
+    phaseY: 1.1,
+    sizeRatio: 0.13,
+    rotXW: 0.42,
+    rotYW: 0.29,
+    rotZW: 0.17,
+    rotXZ: 0.13,
+    phaseRot: 0.0,
+    primaryTint: 'cyan',
+    secondaryTint: 'gold',
+    alphaScale: 0.85,
+  },
+  {
+    baseX: 0.78,
+    baseY: 0.32,
+    ampX: 0.15,
+    ampY: 0.2,
+    freqX: 0.15,
+    freqY: 0.21,
+    phaseX: 2.2,
+    phaseY: 0.5,
+    sizeRatio: 0.11,
+    rotXW: -0.35,
+    rotYW: 0.38,
+    rotZW: 0.21,
+    rotXZ: -0.16,
+    phaseRot: 1.7,
+    primaryTint: 'gold',
+    secondaryTint: 'cyan',
+    alphaScale: 0.78,
+  },
+  {
+    baseX: 0.5,
+    baseY: 0.72,
+    ampX: 0.28,
+    ampY: 0.16,
+    freqX: 0.13,
+    freqY: 0.18,
+    phaseX: 4.1,
+    phaseY: 2.4,
+    sizeRatio: 0.15,
+    rotXW: 0.31,
+    rotYW: -0.26,
+    rotZW: 0.24,
+    rotXZ: 0.11,
+    phaseRot: 3.1,
+    primaryTint: 'ice',
+    secondaryTint: 'rose',
+    alphaScale: 0.72,
+  },
+  {
+    baseX: 0.18,
+    baseY: 0.76,
+    ampX: 0.12,
+    ampY: 0.15,
+    freqX: 0.23,
+    freqY: 0.16,
+    phaseX: 1.5,
+    phaseY: 3.8,
+    sizeRatio: 0.085,
+    rotXW: -0.48,
+    rotYW: -0.31,
+    rotZW: 0.19,
+    rotXZ: 0.22,
+    phaseRot: 4.4,
+    primaryTint: 'rose',
+    secondaryTint: 'cyan',
+    alphaScale: 0.8,
+  },
+  {
+    baseX: 0.84,
+    baseY: 0.74,
+    ampX: 0.12,
+    ampY: 0.17,
+    freqX: 0.17,
+    freqY: 0.24,
+    phaseX: 5.0,
+    phaseY: 1.9,
+    sizeRatio: 0.095,
+    rotXW: 0.44,
+    rotYW: 0.22,
+    rotZW: -0.28,
+    rotXZ: 0.15,
+    phaseRot: 2.6,
+    primaryTint: 'cyan',
+    secondaryTint: 'rose',
+    alphaScale: 0.76,
+  },
+];
+
+function rotateBg4D(v: Vec4, axw: number, ayw: number, azw: number, axz: number): Vec4 {
+  let [x, y, z, w] = v;
+  const cxw = Math.cos(axw);
+  const sxw = Math.sin(axw);
+  [x, w] = [x * cxw - w * sxw, x * sxw + w * cxw];
+
+  const cyw = Math.cos(ayw);
+  const syw = Math.sin(ayw);
+  [y, w] = [y * cyw - w * syw, y * syw + w * cyw];
+
+  const czw = Math.cos(azw);
+  const szw = Math.sin(azw);
+  [z, w] = [z * czw - w * szw, z * szw + w * czw];
+
+  const cxz = Math.cos(axz);
+  const sxz = Math.sin(axz);
+  [x, z] = [x * cxz - z * sxz, x * sxz + z * cxz];
+
+  return [x, y, z, w];
+}
+
 function rgba(rgb: Rgb, alpha: number): string {
   const a = Math.max(0, Math.min(1, alpha));
   return `rgba(${rgb[0]}, ${rgb[1]}, ${rgb[2]}, ${a.toFixed(3)})`;
@@ -281,6 +440,79 @@ export function AmbientFieldCanvas({ theme, motionPaused }: AmbientFieldCanvasPr
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
           ctx.fill();
+        }
+
+        // 3B. Drifting & rotating 4D wireframe tesseracts gliding across the background
+        const bgMinDim = Math.min(w, h);
+        const d4Bg = 3.8;
+        const d3Bg = 5.4;
+        ctx.lineCap = 'round';
+        for (const ts of DRIFTING_TESSERACTS) {
+          const tx =
+            w * (ts.baseX + Math.sin(t * ts.freqX + ts.phaseX) * ts.ampX + Math.cos(t * ts.freqX * 0.53 + ts.phaseY) * (ts.ampX * 0.25));
+          const ty =
+            h * (ts.baseY + Math.cos(t * ts.freqY + ts.phaseY) * ts.ampY + Math.sin(t * ts.freqY * 0.61 + ts.phaseX) * (ts.ampY * 0.22));
+          const radius = Math.max(44, bgMinDim * ts.sizeRatio);
+
+          const axw = t * ts.rotXW + ts.phaseRot;
+          const ayw = t * ts.rotYW + ts.phaseRot * 0.7;
+          const azw = t * ts.rotZW + ts.phaseRot * 1.3;
+          const axz = t * ts.rotXZ + ts.phaseRot * 0.5;
+
+          const colA = tintMap[ts.primaryTint];
+          const colB = tintMap[ts.secondaryTint];
+          const baseAlpha = (isDark ? 0.34 : 0.22) * ts.alphaScale;
+
+          const pts = TESSERACT_VERTS.map((v) => {
+            const r = rotateBg4D(v, axw, ayw, azw, axz);
+            const wScale = d4Bg / (d4Bg - r[3]);
+            const x3 = r[0] * wScale;
+            const y3 = r[1] * wScale;
+            const z3 = r[2] * wScale;
+            const zScale = d3Bg / (d3Bg - z3);
+            const depth = Math.max(0, Math.min(1, (r[3] + 1.9) / 3.8));
+            return {
+              x: tx + x3 * zScale * radius * 0.48,
+              y: ty + y3 * zScale * radius * 0.48,
+              depth,
+            };
+          });
+
+          // Soft ambient aura around each drifting tesseract
+          const aura = ctx.createRadialGradient(tx, ty, 0, tx, ty, radius * 1.15);
+          aura.addColorStop(0, rgba(colA, baseAlpha * 0.22));
+          aura.addColorStop(0.55, rgba(colB, baseAlpha * 0.08));
+          aura.addColorStop(1, rgba(colA, 0));
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(tx, ty, radius * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 32 projected 4D edges
+          for (let e = 0; e < TESSERACT_EDGES.length; e++) {
+            const [i, j] = TESSERACT_EDGES[e];
+            const pA = pts[i];
+            const pB = pts[j];
+            const avgDepth = (pA.depth + pB.depth) * 0.5;
+            const edgeAlpha = baseAlpha * (0.42 + avgDepth * 0.78);
+            const grad = ctx.createLinearGradient(pA.x, pA.y, pB.x, pB.y);
+            grad.addColorStop(0, rgba(pA.depth > 0.5 ? colA : colB, edgeAlpha));
+            grad.addColorStop(1, rgba(pB.depth > 0.5 ? colA : colB, edgeAlpha));
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = 0.7 + avgDepth * 1.1;
+            ctx.beginPath();
+            ctx.moveTo(pA.x, pA.y);
+            ctx.lineTo(pB.x, pB.y);
+            ctx.stroke();
+          }
+
+          // 16 subtle vertex nodes
+          for (const p of pts) {
+            ctx.fillStyle = rgba(p.depth > 0.55 ? colA : colB, baseAlpha * (0.45 + p.depth * 0.75));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.0 + p.depth * 1.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
 
         // Fixed celestial center with calm autonomous breathing drift (strictly independent of scroll)

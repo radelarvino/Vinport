@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { MutableRefObject, useEffect, useRef, useState } from 'react';
 import { ThemeMode } from '../data/types';
+import type { CoreScreenPos, EmergenceState } from './EmergencePortalFX';
 
 type Vec4 = [number, number, number, number];
 
@@ -12,6 +13,32 @@ interface TesseractCanvasProps {
   fallbackLabel: string;
   onCoreClick?: () => void;
   className?: string;
+  bgCoreScreenRef?: MutableRefObject<CoreScreenPos>;
+  emergenceStateRef?: MutableRefObject<EmergenceState>;
+  emergenceReplayKey?: number;
+  holdEmergence?: boolean;
+}
+
+const EMERGENCE_DURATION = 2.85;
+
+function clamp01(v: number): number {
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - clamp01(t), 3);
+}
+
+function easeInOutCubic(t: number): number {
+  const x = clamp01(t);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+function easeOutBack(t: number): number {
+  const x = clamp01(t);
+  const c1 = 1.45;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
 }
 
 // 16 vertices of a 4D hypercube
@@ -159,10 +186,26 @@ export function TesseractCanvas({
   fallbackLabel,
   onCoreClick,
   className = '',
+  bgCoreScreenRef,
+  emergenceStateRef,
+  emergenceReplayKey = 0,
+  holdEmergence = false,
 }: TesseractCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const motionRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const bgCoreScreenRefHolder = useRef(bgCoreScreenRef);
+  const emergenceStateRefHolder = useRef(emergenceStateRef);
+  const prevHoldRef = useRef(holdEmergence);
   const [canvasFailed, setCanvasFailed] = useState(false);
+
+  useEffect(() => {
+    bgCoreScreenRefHolder.current = bgCoreScreenRef;
+  }, [bgCoreScreenRef]);
+
+  useEffect(() => {
+    emergenceStateRefHolder.current = emergenceStateRef;
+  }, [emergenceStateRef]);
 
   const stateRef = useRef({
     time: 0,
@@ -176,11 +219,47 @@ export function TesseractCanvas({
     tabVisible: true,
     theme,
     highlightCell: activeCell,
+    emergenceElapsed: 0,
+    emergenceActive: !holdEmergence,
+    holdEmergence,
+    lockFired: false,
   });
 
   useEffect(() => {
     stateRef.current.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    const wasHeld = prevHoldRef.current;
+    prevHoldRef.current = holdEmergence;
+    stateRef.current.holdEmergence = holdEmergence;
+    if (holdEmergence) {
+      stateRef.current.emergenceElapsed = 0;
+      stateRef.current.emergenceActive = false;
+      stateRef.current.lockFired = false;
+      if (motionRef.current) {
+        motionRef.current.style.opacity = '0';
+      }
+      if (emergenceStateRefHolder.current?.current) {
+        emergenceStateRefHolder.current.current.active = false;
+        emergenceStateRefHolder.current.current.progress = 0;
+      }
+    } else if (wasHeld && !motionPaused) {
+      stateRef.current.emergenceElapsed = 0;
+      stateRef.current.emergenceActive = true;
+      stateRef.current.lockFired = false;
+      stateRef.current.clickRipple = 0;
+    }
+  }, [holdEmergence, motionPaused]);
+
+  useEffect(() => {
+    if (emergenceReplayKey > 0 && !motionPaused && !holdEmergence) {
+      stateRef.current.emergenceElapsed = 0;
+      stateRef.current.emergenceActive = true;
+      stateRef.current.lockFired = false;
+      stateRef.current.clickRipple = 0;
+    }
+  }, [emergenceReplayKey, motionPaused, holdEmergence]);
 
   useEffect(() => {
     const prev = stateRef.current.highlightCell;
@@ -237,17 +316,17 @@ export function TesseractCanvas({
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // Dark mode: Mark LXXXV Nanotech (Stark Gold + Arc Cyan + Ice + Subtle Magenta)
-    const farDark: [number, number, number] = [245, 185, 66];
-    const midDark: [number, number, number] = [148, 226, 255];
-    const nearDark: [number, number, number] = [92, 225, 230];
-    const accentDark: [number, number, number] = [255, 95, 162];
+    // Dark mode: Unified Obsidian Sanctum (Amber-Gold + Solar Champagne + Arc Ice-Cyan)
+    const farDark: [number, number, number] = [230, 173, 74];
+    const midDark: [number, number, number] = [168, 228, 236];
+    const nearDark: [number, number, number] = [100, 219, 226];
+    const accentDark: [number, number, number] = [244, 209, 139];
 
-    // Eye-friendly Light mode: Warm Burnished Ochre + Calm Slate-Teal + Cobalt + Muted Rose
-    const farLight: [number, number, number] = [158, 110, 36];
-    const midLight: [number, number, number] = [43, 76, 126];
-    const nearLight: [number, number, number] = [31, 78, 95];
-    const accentLight: [number, number, number] = [163, 74, 108];
+    // Eye-friendly Light mode: Warm Alabaster & Antique Brass + Deep Slate-Teal
+    const farLight: [number, number, number] = [155, 108, 34];
+    const midLight: [number, number, number] = [44, 79, 110];
+    const nearLight: [number, number, number] = [27, 85, 99];
+    const accentLight: [number, number, number] = [122, 85, 40];
 
     const hexPts: [number, number][] = [];
     for (let i = 0; i < 6; i++) {
@@ -261,27 +340,104 @@ export function TesseractCanvas({
 
       const s = stateRef.current;
       if (s.inView && s.tabVisible) {
+        if (s.holdEmergence) {
+          if (motionRef.current) motionRef.current.style.opacity = '0';
+          rafId = requestAnimationFrame(drawFrame);
+          return;
+        }
         s.time += dt;
-        // Pure autonomous Lissajous 4D orbital motion — serene & never distorted by mouse axes
-        s.angleXW += dt * 0.36;
-        s.angleYW += dt * 0.23;
-        s.angleZW += dt * 0.14;
-        s.hudAngle += dt * 0.18;
-        s.pulsePhase += dt * 2.15;
+
+        // Advance 4D emergence timeline from background tesseract core
+        let emP = 1;
+        if (s.emergenceActive) {
+          s.emergenceElapsed += dt;
+          emP = clamp01(s.emergenceElapsed / EMERGENCE_DURATION);
+          if (emP >= 0.78 && !s.lockFired) {
+            s.lockFired = true;
+            s.clickRipple = Math.max(s.clickRipple, 0.9);
+          }
+          if (emP >= 1) {
+            s.emergenceActive = false;
+            emP = 1;
+          }
+        }
+
+        // Progressive mechanical/holographic unfold envelopes
+        const coreFactor = easeOutCubic(emP / 0.26);
+        const tesseractFactor = easeOutCubic((emP - 0.08) / 0.48);
+        const coilFactor = easeOutCubic((emP - 0.3) / 0.42);
+        const hudFactor = easeOutCubic((emP - 0.45) / 0.45);
+        const spinSurge = Math.pow(1 - emP, 2) * 3.8;
+
+        // Lively autonomous Lissajous 4D orbital motion & gentle drift (+ emergence spin surge)
+        s.angleXW += dt * (0.52 + spinSurge * 0.95);
+        s.angleYW += dt * (0.36 + spinSurge * 0.78);
+        s.angleZW += dt * (0.24 + spinSurge * 0.62);
+        s.hudAngle += dt * (0.24 + spinSurge * 0.48);
+        s.pulsePhase += dt * 2.4;
         if (s.clickRipple > 0) {
           s.clickRipple = Math.max(0, s.clickRipple - dt * 1.15);
         }
 
-        const rect = canvas.getBoundingClientRect();
-        const width = rect.width || 440;
-        const height = rect.height || 440;
+        // Sync flying transform of the Arc Reactor from background core -> hero anchor slot
+        const motionEl = motionRef.current;
+        const anchorRect = container.getBoundingClientRect();
+        const targetX = anchorRect.left + anchorRect.width * 0.5;
+        const targetY = anchorRect.top + anchorRect.height * 0.5;
+        const liveCore = bgCoreScreenRefHolder.current?.current;
+        const originX = liveCore?.ready ? liveCore.x : window.innerWidth * 0.5;
+        const originY = liveCore?.ready ? liveCore.y : window.innerHeight * 0.44;
+        const emTarget = emergenceStateRefHolder.current?.current;
+
+        if (s.emergenceActive && emP < 1 && motionEl) {
+          const flightRaw = clamp01((emP - 0.14) / 0.66);
+          const flightT = easeInOutCubic(flightRaw);
+          const dist = Math.hypot(targetX - originX, targetY - originY);
+          const arcLift = -Math.sin(flightT * Math.PI) * Math.min(72, dist * 0.22);
+          const currentX = lerp(originX, targetX, flightT);
+          const currentY = lerp(originY, targetY, flightT) + arcLift;
+          const dx = currentX - targetX;
+          const dy = currentY - targetY;
+
+          // Scale bursts subtly outward from the core with gentle overshoot before docking
+          const scaleT = clamp01((emP - 0.04) / 0.78);
+          const currentScale = 0.14 + easeOutBack(scaleT) * 0.86;
+          const appearOpacity = easeOutCubic(emP / 0.16);
+
+          motionEl.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0) scale(${currentScale.toFixed(4)})`;
+          motionEl.style.opacity = appearOpacity.toFixed(3);
+          motionEl.style.willChange = 'transform, opacity';
+
+          if (emTarget) {
+            emTarget.active = true;
+            emTarget.progress = emP;
+            emTarget.originX = originX;
+            emTarget.originY = originY;
+            emTarget.targetX = targetX;
+            emTarget.targetY = targetY;
+            emTarget.currentX = currentX;
+            emTarget.currentY = currentY;
+            emTarget.currentScale = currentScale;
+          }
+        } else if (motionEl) {
+          motionEl.style.transform = '';
+          motionEl.style.opacity = '1';
+          motionEl.style.willChange = '';
+          if (emTarget && emTarget.active) {
+            emTarget.active = false;
+            emTarget.progress = 1;
+          }
+        }
+
+        const width = anchorRect.width || 440;
+        const height = anchorRect.height || 440;
         const minDim = Math.min(width, height);
         const cx = width / 2;
         const cy = height / 2;
 
-        // Generous internal safety margin so every ring, wave, trail, particle, and 4D vertex stays strictly unclipped
-        const hudRadius = minDim * 0.41;
-        const cubeTargetMaxR = hudRadius * 0.7;
+        // Generous internal safety margin so every ring, wave, trail, particle, drift, and 4D vertex stays strictly unclipped
+        const hudRadius = minDim * 0.4;
+        const cubeTargetMaxR = hudRadius * 0.64 * (0.25 + 0.75 * tesseractFactor);
 
         const isDark = s.theme === 'dark';
         const farColor = isDark ? farDark : farLight;
@@ -292,25 +448,117 @@ export function TesseractCanvas({
 
         ctx.clearRect(0, 0, width, height);
 
-        // 1. Volumetric plasma bloom (soft fade to zero alpha inside canvas bounds)
+        // 1. Animated Volumetric Emissive Bloom + Soft Rotating God-Ray Cones
         const bloomR = minDim * 0.47;
-        const glow = ctx.createRadialGradient(cx, cy, hudRadius * 0.04, cx, cy, bloomR);
+        const flareBoost = s.emergenceActive ? Math.pow(1 - emP, 1.8) * 0.14 : 0;
+        const glow = ctx.createRadialGradient(cx, cy, hudRadius * 0.03, cx, cy, bloomR);
         if (isDark) {
-          glow.addColorStop(0, `rgba(215, 252, 255, ${(0.22 + pulse * 0.06).toFixed(3)})`);
-          glow.addColorStop(0.24, 'rgba(92, 225, 230, 0.14)');
-          glow.addColorStop(0.56, 'rgba(245, 185, 66, 0.06)');
-          glow.addColorStop(0.84, 'rgba(255, 95, 162, 0.022)');
-          glow.addColorStop(1, 'rgba(10, 18, 64, 0)');
+          glow.addColorStop(0, `rgba(240, 250, 252, ${(0.24 + pulse * 0.08 + flareBoost).toFixed(3)})`);
+          glow.addColorStop(0.24, `rgba(100, 219, 226, ${(0.16 + pulse * 0.04 + flareBoost * 0.5).toFixed(3)})`);
+          glow.addColorStop(0.56, `rgba(230, 173, 74, ${(0.075 + pulse * 0.025).toFixed(3)})`);
+          glow.addColorStop(0.84, 'rgba(166, 111, 52, 0.022)');
+          glow.addColorStop(1, 'rgba(6, 9, 20, 0)');
         } else {
-          glow.addColorStop(0, `rgba(42, 123, 136, ${(0.18 + pulse * 0.04).toFixed(3)})`);
-          glow.addColorStop(0.38, 'rgba(43, 76, 126, 0.08)');
-          glow.addColorStop(0.68, 'rgba(158, 110, 36, 0.045)');
-          glow.addColorStop(1, 'rgba(244, 242, 236, 0)');
+          glow.addColorStop(0, `rgba(27, 85, 99, ${(0.17 + pulse * 0.04 + flareBoost * 0.4).toFixed(3)})`);
+          glow.addColorStop(0.38, 'rgba(44, 79, 110, 0.075)');
+          glow.addColorStop(0.68, 'rgba(155, 108, 34, 0.045)');
+          glow.addColorStop(1, 'rgba(245, 242, 235, 0)');
         }
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(cx, cy, bloomR, 0, Math.PI * 2);
         ctx.fill();
+
+        // 1B. Delicate counter-rotating volumetric light rays radiating from core
+        ctx.save();
+        ctx.translate(cx, cy);
+        const rayCount = 8;
+        const rayAlphaBase = (isDark ? 0.055 : 0.03) * (0.78 + pulse * 0.32 + flareBoost * 3.0);
+        for (let rIdx = 0; rIdx < rayCount; rIdx++) {
+          const isWarm = rIdx % 2 === 0;
+          const dir = isWarm ? 1 : -1;
+          const ang = (rIdx / rayCount) * Math.PI * 2 + s.time * 0.14 * dir;
+          const spread = isWarm ? 0.16 : 0.11;
+          const rayLen = bloomR * (isWarm ? 0.94 : 0.82);
+          const rayGrad = ctx.createLinearGradient(0, 0, Math.cos(ang) * rayLen, Math.sin(ang) * rayLen);
+          const rgb = isWarm ? farColor : nearColor;
+          rayGrad.addColorStop(0, mixRgb(rgb, rgb, 1, rayAlphaBase * 1.45));
+          rayGrad.addColorStop(0.5, mixRgb(rgb, rgb, 1, rayAlphaBase * 0.55));
+          rayGrad.addColorStop(1, mixRgb(rgb, rgb, 1, 0));
+          ctx.fillStyle = rayGrad;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, rayLen, ang - spread, ang + spread);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // 1C. Incoming light streaks converging INTO the Arc Reactor core + lock-on sacred geometry flash during emergence
+        if (s.emergenceActive && emP < 1) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.lineCap = 'round';
+
+          // Inward photon streaks feeding the core housing (emP: 0.0 -> 0.72)
+          if (emP < 0.76) {
+            const feedT = clamp01(emP / 0.76);
+            for (let k = 0; k < 12; k++) {
+              const delay = (k % 4) * 0.06;
+              const st = clamp01((feedT - delay) / 0.62);
+              if (st <= 0 || st >= 1) continue;
+              const ang = (k / 12) * Math.PI * 2 + feedT * 0.65;
+              const rHead = hudRadius * (0.98 - Math.pow(st, 2.2) * 0.84);
+              const rTail = Math.min(hudRadius * 1.05, rHead + hudRadius * 0.28 * (1 - st * 0.35));
+              const alpha = Math.sin(st * Math.PI) * (isDark ? 0.78 : 0.48);
+              const rgb = k % 2 === 0 ? farColor : nearColor;
+              const g = ctx.createLinearGradient(
+                Math.cos(ang) * rTail,
+                Math.sin(ang) * rTail,
+                Math.cos(ang) * rHead,
+                Math.sin(ang) * rHead
+              );
+              g.addColorStop(0, mixRgb(rgb, rgb, 1, 0));
+              g.addColorStop(1, mixRgb(rgb, midColor, 0.55, alpha));
+              ctx.strokeStyle = g;
+              ctx.lineWidth = k % 3 === 0 ? 2.2 : 1.45;
+              ctx.beginPath();
+              ctx.moveTo(Math.cos(ang) * rTail, Math.sin(ang) * rTail);
+              ctx.lineTo(Math.cos(ang) * rHead, Math.sin(ang) * rHead);
+              ctx.stroke();
+            }
+          }
+
+          // Crisp rotating dual-hex lock flash snapping around the core on arrival (emP: 0.52 -> 0.98)
+          if (emP > 0.52) {
+            const lk = clamp01((emP - 0.52) / 0.46);
+            const lkFade = Math.sin(lk * Math.PI);
+            const lkR = hudRadius * (0.86 - easeOutCubic(lk) * 0.38);
+            ctx.rotate(lk * Math.PI * 0.5);
+            ctx.strokeStyle = mixRgb(farColor, midColor, lk, lkFade * (isDark ? 0.68 : 0.42));
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            hexPts.forEach(([hx, hy], idx) => {
+              if (idx === 0) ctx.moveTo(hx * lkR, hy * lkR);
+              else ctx.lineTo(hx * lkR, hy * lkR);
+            });
+            ctx.closePath();
+            ctx.stroke();
+
+            ctx.rotate(Math.PI / 6 - lk * Math.PI);
+            const lkR2 = lkR * 0.78;
+            ctx.strokeStyle = mixRgb(nearColor, nearColor, 1, lkFade * (isDark ? 0.58 : 0.36));
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            hexPts.forEach(([hx, hy], idx) => {
+              if (idx === 0) ctx.moveTo(hx * lkR2, hy * lkR2);
+              else ctx.lineTo(hx * lkR2, hy * lkR2);
+            });
+            ctx.closePath();
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
 
         // 2. Ambient orbiting depth bokeh particles inside HUD envelope
         for (const bp of BOKEH_PARTICLES) {
@@ -347,9 +595,11 @@ export function TesseractCanvas({
           }
         }
 
-        // 4. Mark LXXXV Advanced Motion Graphics HUD
+        // 4. Mark LXXXV Advanced Motion Graphics HUD (progressive radial deploy during emergence)
         ctx.save();
         ctx.translate(cx, cy);
+        ctx.globalAlpha = hudFactor;
+        ctx.scale(0.68 + 0.32 * hudFactor, 0.68 + 0.32 * hudFactor);
 
         // Dual sweeping holographic radar sectors (opposing frequencies)
         const drawSweep = (baseAngle: number, spanCount: number, rMax: number, color: [number, number, number], maxAlpha: number) => {
@@ -449,7 +699,15 @@ export function TesseractCanvas({
         }
         ctx.restore();
 
-        // Inner Arc-Reactor Coil Ring (12 precision segments; active cell illuminated)
+        ctx.restore();
+
+        // Inner Arc-Reactor Coil Ring & Double Hex Lattice (deploys ahead of outer HUD)
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalAlpha = coilFactor;
+        const coilDeployScale = 0.5 + 0.5 * coilFactor;
+        ctx.scale(coilDeployScale, coilDeployScale);
+
         ctx.save();
         ctx.rotate(s.hudAngle * 0.58);
         const totalCoils = 12;
@@ -499,6 +757,8 @@ export function TesseractCanvas({
         ctx.restore();
 
         // 5. Three Autonomous 3D Gyroscopic Orbital Tracks + Tapered Comet Spline Trails
+        ctx.save();
+        ctx.globalAlpha = hudFactor;
         const orbits = [
           {
             rx: hudRadius * 0.92,
@@ -571,10 +831,13 @@ export function TesseractCanvas({
           ctx.restore();
         }
 
-        // 6. Central Mark LXXXV Arc Reactor Energy Housing
+        ctx.restore();
+
+        // 6. Central Mark LXXXV Arc Reactor Energy Housing (ignites first from the background core)
         ctx.save();
         ctx.translate(cx, cy);
-        const coreR = hudRadius * (0.145 + pulse * 0.016);
+        ctx.globalAlpha = coreFactor;
+        const coreR = hudRadius * (0.145 + pulse * 0.016) * (0.45 + 0.55 * coreFactor);
         const coreGrad = ctx.createRadialGradient(0, 0, 0, 0, 0, coreR * 2.5);
         if (isDark) {
           coreGrad.addColorStop(0, 'rgba(244, 254, 255, 0.96)');
@@ -629,9 +892,11 @@ export function TesseractCanvas({
         ctx.fill();
         ctx.restore();
 
-        // 7. Mathematically Bounded Autonomous 4D Tesseract Projection (zero mouse axes, zero clipping)
-        const d4 = 4.6;
-        const d3 = 6.2;
+        // 7. Mathematically Bounded Autonomous 4D Tesseract Projection (W-axis unfolds from singularity)
+        const d4 = lerp(2.2, 4.6, tesseractFactor);
+        const d3 = lerp(4.0, 6.2, tesseractFactor);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0.05, tesseractFactor);
 
         const rawProjected = VERTICES.map((v) => {
           const r = rotate4D(
@@ -660,10 +925,12 @@ export function TesseractCanvas({
         }
         const nominalScale = cubeTargetMaxR / 2.45;
         const fitScale = Math.min(nominalScale, cubeTargetMaxR / maxRawR);
+        const cubeDriftX = Math.sin(s.time * 0.68) * (hudRadius * 0.065) + Math.cos(s.time * 0.37) * (hudRadius * 0.025);
+        const cubeDriftY = Math.cos(s.time * 0.54) * (hudRadius * 0.055) + Math.sin(s.time * 0.89) * (hudRadius * 0.02);
 
         const projected = rawProjected.map((p) => ({
-          x: cx + p.rx * fitScale,
-          y: cy + p.ry * fitScale,
+          x: cx + cubeDriftX + p.rx * fitScale,
+          y: cy + cubeDriftY + p.ry * fitScale,
           depthT: p.depthT,
         }));
 
@@ -769,6 +1036,7 @@ export function TesseractCanvas({
           ctx.arc(p.x, p.y, radius * 0.35, 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
       }
 
       rafId = requestAnimationFrame(drawFrame);
@@ -808,29 +1076,36 @@ export function TesseractCanvas({
       }}
       aria-label={showStaticSvg ? fallbackLabel : ariaLabel}
     >
-      {/* Seamless atmospheric bloom fading organically into the page gradient */}
+      {/* Inner motion wrapper moves bloom + masked canvas together so emergence flight never clips */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -inset-[26%] rounded-full blur-3xl opacity-85"
-        style={{
-          background:
-            theme === 'dark'
-              ? 'radial-gradient(circle, rgba(92,225,230,0.2) 0%, rgba(245,185,66,0.085) 38%, rgba(255,95,162,0.05) 58%, transparent 74%)'
-              : 'radial-gradient(circle, rgba(42,123,136,0.16) 0%, rgba(158,110,36,0.075) 42%, rgba(163,74,108,0.04) 62%, transparent 76%)',
-        }}
-      />
-      <div
-        className="relative z-10 w-full h-full flex items-center justify-center"
-        style={{
-          maskImage: 'radial-gradient(circle, black 68%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(circle, black 68%, transparent 100%)',
-        }}
+        ref={motionRef}
+        className="relative w-full h-full flex items-center justify-center"
+        style={showStaticSvg ? undefined : { opacity: 0 }}
       >
-        {showStaticSvg ? (
-          <StaticArcTesseractSvg theme={theme} activeCell={hoveredCell ?? activeCell} />
-        ) : (
-          <canvas ref={canvasRef} className="block w-full h-full bg-transparent" />
-        )}
+        {/* Seamless atmospheric bloom fading organically into the page gradient */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-[26%] rounded-full blur-3xl opacity-85"
+          style={{
+            background:
+              theme === 'dark'
+                ? 'radial-gradient(circle, rgba(100,219,226,0.22) 0%, rgba(230,173,74,0.11) 38%, rgba(166,111,52,0.045) 58%, transparent 74%)'
+                : 'radial-gradient(circle, rgba(27,85,99,0.14) 0%, rgba(155,108,34,0.075) 42%, rgba(122,85,40,0.03) 62%, transparent 76%)',
+          }}
+        />
+        <div
+          className="relative z-10 w-full h-full flex items-center justify-center"
+          style={{
+            maskImage: 'radial-gradient(circle, black 68%, transparent 100%)',
+            WebkitMaskImage: 'radial-gradient(circle, black 68%, transparent 100%)',
+          }}
+        >
+          {showStaticSvg ? (
+            <StaticArcTesseractSvg theme={theme} activeCell={hoveredCell ?? activeCell} />
+          ) : (
+            <canvas ref={canvasRef} className="block w-full h-full bg-transparent" />
+          )}
+        </div>
       </div>
     </div>
   );
@@ -838,8 +1113,8 @@ export function TesseractCanvas({
 
 function StaticArcTesseractSvg({ theme, activeCell }: { theme: ThemeMode; activeCell: number }) {
   const isDark = theme === 'dark';
-  const farStroke = isDark ? '#F5B942' : '#9E6E24';
-  const nearStroke = isDark ? '#5CE1E6' : '#1F4E5F';
+  const farStroke = isDark ? '#E6AD4A' : '#9B6C22';
+  const nearStroke = isDark ? '#64DBE2' : '#1B5563';
   const bridgeStroke = isDark ? 'rgba(238,240,250,0.42)' : 'rgba(31,42,60,0.3)';
 
   return (

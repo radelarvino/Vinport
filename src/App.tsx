@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpRight, Github, MessageSquare } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Github, MessageSquare, RefreshCw, RotateCcw } from 'lucide-react';
 import projectsData from './data/projects.json';
+import { useGithubRepos } from './hooks/useGithubRepos';
 import { COPY, SECTIONS } from './data/translations';
 import { Language, ProjectCategory, ProjectItem, ThemeMode } from './data/types';
 import { Header } from './components/Header';
-import { AmbientFieldCanvas } from './components/AmbientFieldCanvas';
+import { IntroPhase, QuantumField3D } from './components/QuantumField3D';
+import { CoreScreenPos, EmergencePortalFX, EmergenceState } from './components/EmergencePortalFX';
 import { TesseractCanvas } from './components/TesseractCanvas';
 import { TiltSurface } from './components/TiltSurface';
 import { TechStackSection } from './components/TechStackSection';
@@ -100,10 +102,26 @@ export default function App() {
   const [timelineProgress, setTimelineProgress] = useState<number>(0);
   const [railMetrics, setRailMetrics] = useState<{ top: number; height: number; x: number } | null>(null);
   const [contactDraft, setContactDraft] = useState<{ id: number; text: string } | null>(null);
+  const [emergenceReplayKey, setEmergenceReplayKey] = useState<number>(0);
+  const [introPhase, setIntroPhase] = useState<IntroPhase>(() =>
+    getInitialMotionPaused() ? 'done' : 'core'
+  );
   const [pathname, setPathname] = useState<string>(() =>
     typeof window !== 'undefined' ? window.location.pathname : '/'
   );
 
+  const bgCoreScreenRef = useRef<CoreScreenPos>({ x: 0, y: 0, ready: false });
+  const emergenceStateRef = useRef<EmergenceState>({
+    active: false,
+    progress: 1,
+    originX: 0,
+    originY: 0,
+    currentX: 0,
+    currentY: 0,
+    targetX: 0,
+    targetY: 0,
+    currentScale: 1,
+  });
   const timelineListRef = useRef<HTMLOListElement>(null);
   const dotRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const t = COPY[language];
@@ -170,6 +188,56 @@ export default function App() {
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  // Opening choreography: animate the 3D tesseract core first, then release all UI assets & Arc Reactor emergence
+  useEffect(() => {
+    if (isNotFound) return;
+    if (motionPaused) {
+      setIntroPhase('done');
+      return;
+    }
+    if (introPhase !== 'core') return;
+
+    let cancelled = false;
+    const finishCore = () => {
+      if (!cancelled) setIntroPhase('reveal');
+    };
+
+    // Give the background tesseract core ~2.1s spotlight while webfonts finish loading in parallel
+    const minTimer = window.setTimeout(() => {
+      if (document.fonts && document.fonts.ready) {
+        Promise.race([
+          document.fonts.ready,
+          new Promise((resolve) => window.setTimeout(resolve, 600)),
+        ]).then(finishCore);
+      } else {
+        finishCore();
+      }
+    }, 2100);
+
+    // Allow instant tap/key skip during opening core ignition
+    const onSkip = () => {
+      window.clearTimeout(minTimer);
+      finishCore();
+    };
+    window.addEventListener('pointerdown', onSkip, { once: true });
+    window.addEventListener('keydown', onSkip, { once: true });
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(minTimer);
+      window.removeEventListener('pointerdown', onSkip);
+      window.removeEventListener('keydown', onSkip);
+    };
+  }, [introPhase, motionPaused, isNotFound]);
+
+  useEffect(() => {
+    if (introPhase !== 'reveal') return;
+    const doneTimer = window.setTimeout(() => {
+      setIntroPhase('done');
+    }, 1500);
+    return () => window.clearTimeout(doneTimer);
+  }, [introPhase]);
 
   useEffect(() => {
     if (isNotFound) return;
@@ -290,10 +358,19 @@ export default function App() {
     };
   }, [isNotFound, motionPaused, language]);
 
+  const {
+    projects,
+    repoCount,
+    source: githubSource,
+    syncing: githubSyncing,
+    syncError: githubSyncError,
+    refresh: refreshGithubRepos,
+  } = useGithubRepos(PROJECTS);
+
   const filteredProjects = useMemo(() => {
-    if (categoryFilter === 'all') return PROJECTS;
-    return PROJECTS.filter((p) => p.category === categoryFilter);
-  }, [categoryFilter]);
+    if (categoryFilter === 'all') return projects;
+    return projects.filter((p) => p.category === categoryFilter);
+  }, [categoryFilter, projects]);
 
   const handleNavigate = (sectionId: string, cell: number) => {
     setActiveCell(cell);
@@ -331,7 +408,20 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-[var(--text-primary)]">
-      <AmbientFieldCanvas theme={theme} motionPaused={motionPaused} />
+      <QuantumField3D
+        theme={theme}
+        motionPaused={motionPaused}
+        coreScreenRef={bgCoreScreenRef}
+        emergenceStateRef={emergenceStateRef}
+        emergenceReplayKey={emergenceReplayKey}
+        introPhase={introPhase}
+      />
+      <EmergencePortalFX
+        theme={theme}
+        motionPaused={motionPaused}
+        emergenceStateRef={emergenceStateRef}
+        bgCoreScreenRef={bgCoreScreenRef}
+      />
 
       <a href="#main-content" className="skip-link">
         {t.skipToContent}
@@ -345,9 +435,13 @@ export default function App() {
           onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
           onToggleLanguage={() => setLanguage((prev) => (prev === 'id' ? 'en' : 'id'))}
           onNavigate={handleNavigate}
+          introPhase={introPhase}
         />
 
-        <main id="main-content">
+        <main
+          id="main-content"
+          className={introPhase === 'core' ? 'pointer-events-none select-none' : ''}
+        >
           {/* SEL 1: BERANDA — Unified Hero Stage (Text + Iron Man 4D Tesseract fused side-by-side, zero clipping) */}
           <section
             id="beranda"
@@ -357,12 +451,14 @@ export default function App() {
             {/* Unified continuous atmospheric gradient linking text and tesseract */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0"
+              className={`pointer-events-none absolute inset-0 transition-opacity duration-1000 ${
+                introPhase === 'core' ? 'opacity-0' : 'opacity-100'
+              }`}
               style={{
                 background:
                   theme === 'dark'
-                    ? 'radial-gradient(54% 85% at 74% 50%, rgba(92,225,230,0.11), rgba(245,185,66,0.05) 48%, transparent 76%)'
-                    : 'radial-gradient(54% 85% at 74% 50%, rgba(42,123,136,0.09), rgba(158,110,36,0.045) 48%, transparent 76%)',
+                    ? 'radial-gradient(54% 85% at 74% 50%, rgba(100,219,226,0.095), rgba(230,173,74,0.055) 48%, transparent 76%)'
+                    : 'radial-gradient(54% 85% at 74% 50%, rgba(27,85,99,0.085), rgba(155,108,34,0.045) 48%, transparent 76%)',
               }}
             />
 
@@ -378,8 +474,18 @@ export default function App() {
                     ariaLabel={t.hero.tesseractAria}
                     fallbackLabel={t.hero.fallbackLabel}
                     onCoreClick={() => setJarvisOpen(true)}
+                    bgCoreScreenRef={bgCoreScreenRef}
+                    emergenceStateRef={emergenceStateRef}
+                    emergenceReplayKey={emergenceReplayKey}
+                    holdEmergence={introPhase === 'core'}
                   />
-                  <p className="mt-2 pb-1 text-xs text-[var(--text-muted)] text-center tabular-nums max-w-[320px] leading-relaxed">
+                  <p
+                    className={`mt-2 pb-1 text-xs text-[var(--text-muted)] text-center tabular-nums max-w-[360px] leading-relaxed transition-[opacity,transform] duration-700 ease-out delay-500 ${
+                      introPhase === 'core'
+                        ? 'opacity-0 translate-y-2'
+                        : 'opacity-100 translate-y-0'
+                    }`}
+                  >
                     {t.hero.tesseractCaption} ·{' '}
                     <button
                       type="button"
@@ -388,24 +494,59 @@ export default function App() {
                     >
                       {language === 'id' ? 'Klik inti untuk J.A.R.V.I.S.' : 'Click core for J.A.R.V.I.S.'}
                     </button>
+                    {!motionPaused && (
+                      <>
+                        {' '}·{' '}
+                        <button
+                          type="button"
+                          onClick={() => setEmergenceReplayKey((k) => k + 1)}
+                          className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-[var(--text-primary)] cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                          <span>{language === 'id' ? 'Putar ulang 4D' : 'Replay 4D'}</span>
+                        </button>
+                      </>
+                    )}
                   </p>
                 </div>
 
                 {/* Left text column strictly constrained with min-w-0 so zero text ever clips */}
                 <div className="order-2 md:order-1 min-w-0">
-                  <p className="text-sm font-medium text-[var(--text-muted)] mb-3.5">
+                  <p
+                    className={`text-sm font-medium text-[var(--text-muted)] mb-3.5 transition-[opacity,transform] duration-700 ease-out delay-150 ${
+                      introPhase === 'core'
+                        ? 'opacity-0 translate-y-3'
+                        : 'opacity-100 translate-y-0'
+                    }`}
+                  >
                     {t.hero.kicker}
                   </p>
                   <h1
                     id="hero-heading"
-                    className="text-[clamp(2rem,4.1vw,3.75rem)] font-bold tracking-tight leading-[1.08] headline-gradient break-words"
+                    className={`text-[clamp(2rem,4.1vw,3.75rem)] font-bold tracking-tight leading-[1.08] headline-gradient break-words transition-[opacity,transform] duration-700 ease-out delay-[250ms] ${
+                      introPhase === 'core'
+                        ? 'opacity-0 translate-y-4'
+                        : 'opacity-100 translate-y-0'
+                    }`}
                   >
                     {t.hero.title}
                   </h1>
-                  <p className="mt-4 text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[46ch]">
+                  <p
+                    className={`mt-4 text-base sm:text-lg leading-relaxed text-[var(--text-secondary)] max-w-[46ch] transition-[opacity,transform] duration-700 ease-out delay-[350ms] ${
+                      introPhase === 'core'
+                        ? 'opacity-0 translate-y-3'
+                        : 'opacity-100 translate-y-0'
+                    }`}
+                  >
                     {t.hero.subtitle}
                   </p>
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div
+                    className={`mt-7 flex flex-wrap items-center gap-3 transition-[opacity,transform] duration-700 ease-out delay-500 ${
+                      introPhase === 'core'
+                        ? 'opacity-0 translate-y-3'
+                        : 'opacity-100 translate-y-0'
+                    }`}
+                  >
                     <button
                       type="button"
                       onClick={() => handleNavigate('portofolio', 6)}
@@ -437,6 +578,12 @@ export default function App() {
             </div>
           </section>
 
+          <div
+            className={`transition-opacity duration-1000 ease-out delay-500 ${
+              introPhase === 'core' ? 'opacity-0' : 'opacity-100'
+            }`}
+          >
+
           {/* SEL 2: TENTANG — Compact Semi-Anonymous Profile Card (Roadmap removed per user request) */}
           <section
             id="tentang"
@@ -458,16 +605,16 @@ export default function App() {
                       role="img"
                       aria-label="Monogram profil semi-anonim RA"
                     >
-                      <rect width="128" height="128" rx="22" fill={theme === 'dark' ? '#090F36' : '#1F3A48'} />
-                      <circle cx="64" cy="64" r="48" stroke={theme === 'dark' ? '#5CE1E6' : '#96C5CC'} strokeOpacity="0.32" strokeDasharray="5 5" />
-                      <circle cx="64" cy="64" r="40" stroke={theme === 'dark' ? '#F5B942' : '#D9B166'} strokeOpacity="0.52" strokeDasharray="16 10" />
-                      <rect x="28" y="28" width="72" height="72" rx="6" stroke={theme === 'dark' ? '#F5B942' : '#D9B166'} strokeOpacity="0.5" strokeWidth="1.2" fill="none" />
-                      <rect x="40" y="40" width="48" height="48" rx="4" stroke={theme === 'dark' ? '#5CE1E6' : '#96C5CC'} strokeOpacity="0.82" strokeWidth="1.2" fill={theme === 'dark' ? 'rgba(92,225,230,0.08)' : 'rgba(150,197,204,0.1)'} />
+                      <rect width="128" height="128" rx="22" fill={theme === 'dark' ? '#0b1122' : '#1b3540'} />
+                      <circle cx="64" cy="64" r="48" stroke={theme === 'dark' ? '#64DBE2' : '#96C2C7'} strokeOpacity="0.34" strokeDasharray="5 5" />
+                      <circle cx="64" cy="64" r="40" stroke={theme === 'dark' ? '#E6AD4A' : '#CFA35B'} strokeOpacity="0.56" strokeDasharray="16 10" />
+                      <rect x="28" y="28" width="72" height="72" rx="6" stroke={theme === 'dark' ? '#E6AD4A' : '#CFA35B'} strokeOpacity="0.52" strokeWidth="1.2" fill="none" />
+                      <rect x="40" y="40" width="48" height="48" rx="4" stroke={theme === 'dark' ? '#64DBE2' : '#96C2C7'} strokeOpacity="0.82" strokeWidth="1.2" fill={theme === 'dark' ? 'rgba(100,219,226,0.08)' : 'rgba(150,194,199,0.1)'} />
                       <text
                         x="64"
                         y="73"
                         textAnchor="middle"
-                        fill="#F4F2EC"
+                        fill="#F5F2EB"
                         fontFamily="Bricolage Grotesque, system-ui, sans-serif"
                         fontSize="26"
                         fontWeight="700"
@@ -666,12 +813,41 @@ export default function App() {
                   </p>
                 </div>
 
-                <CategoryDropdown
-                  language={language}
-                  value={categoryFilter}
-                  projects={PROJECTS}
-                  onChange={setCategoryFilter}
-                />
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={refreshGithubRepos}
+                    disabled={githubSyncing}
+                    aria-label={
+                      language === 'id'
+                        ? 'Sinkronkan ulang repositori GitHub'
+                        : 'Refresh GitHub repositories'
+                    }
+                    className="h-10 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)]/70 hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-65 whitespace-nowrap"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#1B5563] dark:text-[#64DBE2] ${githubSyncing ? 'animate-spin' : ''}`} />
+                    <span>
+                      {githubSyncing
+                        ? language === 'id'
+                          ? 'Menyinkronkan...'
+                          : 'Syncing...'
+                        : githubSyncError
+                          ? language === 'id'
+                            ? 'Coba sinkronkan lagi'
+                            : 'Retry sync'
+                          : language === 'id'
+                            ? `${repoCount} repo ${githubSource === 'live' ? 'live' : 'lokal'}`
+                            : `${repoCount} repos ${githubSource === 'live' ? 'live' : 'cached'}`}
+                    </span>
+                  </button>
+
+                  <CategoryDropdown
+                    language={language}
+                    value={categoryFilter}
+                    projects={projects}
+                    onChange={setCategoryFilter}
+                  />
+                </div>
               </div>
 
               {filteredProjects.length === 0 ? (
@@ -760,7 +936,7 @@ export default function App() {
                         <span
                           className={`text-sm font-semibold tabular-nums tracking-tight transition-colors duration-300 ${
                             isReached
-                              ? 'text-[#1F4E5F] dark:text-[#5CE1E6]'
+                              ? 'text-[#1B5563] dark:text-[#64DBE2]'
                               : 'text-[var(--text-primary)]'
                           }`}
                         >
@@ -780,14 +956,14 @@ export default function App() {
                           aria-hidden="true"
                           className={`w-5 h-5 rounded-full flex items-center justify-center bg-[var(--bg-canvas)] transition-all duration-300 ${
                             isReached
-                              ? 'ring-2 ring-[#1F4E5F]/35 dark:ring-[#5CE1E6]/40 shadow-[0_0_14px_rgba(31,78,95,0.18)] dark:shadow-[0_0_14px_rgba(92,225,230,0.3)]'
+                              ? 'ring-2 ring-[#1B5563]/35 dark:ring-[#64DBE2]/40 shadow-[0_0_14px_rgba(27,85,99,0.18)] dark:shadow-[0_0_14px_rgba(100,219,226,0.28)]'
                               : 'ring-1 ring-[var(--border-strong)]'
                           }`}
                         >
                           <span
                             className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
                               isReached
-                                ? 'bg-[#1F4E5F] dark:bg-[#5CE1E6] scale-100'
+                                ? 'bg-[#1B5563] dark:bg-[#64DBE2] scale-100'
                                 : 'bg-[var(--text-muted)]/55 scale-75'
                             }`}
                           />
@@ -801,7 +977,7 @@ export default function App() {
                           intensity={2.2}
                           className={`rounded-2xl p-5 sm:p-6 transition-colors duration-300 ${
                             isReached
-                              ? 'border-[#1F4E5F]/25 dark:border-[#5CE1E6]/25'
+                              ? 'border-[#1B5563]/28 dark:border-[#64DBE2]/28'
                               : ''
                           }`}
                         >
@@ -809,7 +985,7 @@ export default function App() {
                             <span
                               className={`font-semibold tabular-nums ${
                                 isReached
-                                  ? 'text-[#1F4E5F] dark:text-[#5CE1E6]'
+                                  ? 'text-[#1B5563] dark:text-[#64DBE2]'
                                   : 'text-[var(--text-primary)]'
                               }`}
                             >
@@ -924,9 +1100,14 @@ export default function App() {
               </div>
             </div>
           </section>
+          </div>
         </main>
 
-        <footer className="py-8">
+        <footer
+          className={`py-8 transition-opacity duration-700 ease-out delay-500 ${
+            introPhase === 'core' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
           <div className="gradient-divider max-w-[1160px] mx-auto mb-8" aria-hidden="true" />
           <div className="max-w-[1160px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-muted)] pr-28 sm:pr-36">
             <p>{t.footer.rights}</p>
@@ -947,7 +1128,12 @@ export default function App() {
           onClose={() => setSelectedProject(null)}
         />
 
-        <JarvisAssistant
+        <div
+          className={`transition-opacity duration-700 ease-out delay-500 ${
+            introPhase === 'core' ? 'opacity-0 pointer-events-none' : 'opacity-100'
+          }`}
+        >
+          <JarvisAssistant
           language={language}
           motionPaused={motionPaused}
           isOpen={jarvisOpen}
@@ -955,7 +1141,7 @@ export default function App() {
           onNavigate={handleNavigate}
           onFilterProjects={(cat) => setCategoryFilter(cat)}
           onOpenProjectById={(projectId) => {
-            const found = PROJECTS.find((p) => p.id === projectId);
+            const found = projects.find((p) => p.id === projectId);
             if (found) setSelectedProject(found);
           }}
           onCloseProjectModal={() => setSelectedProject(null)}
@@ -977,6 +1163,7 @@ export default function App() {
             setContactDraft({ id: Date.now(), text: draftText });
           }}
         />
+        </div>
       </div>
     </div>
   );

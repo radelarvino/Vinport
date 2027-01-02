@@ -52,8 +52,10 @@ export function ProjectCard({
               <p className="text-xs font-medium text-[var(--text-muted)] tabular-nums mb-2">
                 {project.featured ? `${t.featuredLabel} · ` : ''}
                 {project.year} · {project.status[language]}
+                {project.githubSynced ? ` · GitHub API` : ''}
+                {project.isPrivate ? (language === 'id' ? ' · Privat' : ' · Private') : ''}
               </p>
-              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[#1F4E5F] dark:group-hover:text-[#5CE1E6] transition-colors">
+              <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)] group-hover:text-[#1B5563] dark:group-hover:text-[#64DBE2] transition-colors">
                 {project.title[language]}
               </h3>
               <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-[var(--text-secondary)] max-w-[65ch]">
@@ -91,7 +93,7 @@ export function ProjectCard({
                   aria-label={`${t.demoButton}: ${project.title[language]}`}
                   className="h-10 px-3.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-subtle)]/70 hover:bg-[var(--bg-surface-subtle)] hover:border-[var(--border-strong)] text-[var(--text-primary)] font-medium text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
                 >
-                  <Globe className="w-3.5 h-3.5 text-[#1F4E5F] dark:text-[#5CE1E6]" />
+                  <Globe className="w-3.5 h-3.5 text-[#1B5563] dark:text-[#64DBE2]" />
                   <span>{t.demoButton}</span>
                 </a>
               )}

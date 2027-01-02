@@ -1,65 +1,98 @@
 [
   {
+    "name": "Vinport",
+    "html_url": "https://github.com/radelarvino/Vinport",
+    "demo_url": "https://radelarvino.github.io/Vinport/",
+    "has_pages": true,
+    "language": "TypeScript",
+    "languages": ["TypeScript", "CSS", "HTML"],
+    "description": "Website portofolio interaktif dengan visualisasi tesseract 4D otonom dan studi kasus proyek web.",
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-12-29T11:06:33Z"
+  },
+  {
     "name": "undangan-instant",
     "html_url": "https://github.com/radelarvino/undangan-instant",
     "demo_url": "https://radelarvino.github.io/undangan-instant/",
+    "has_pages": true,
     "language": "TypeScript",
     "languages": ["TypeScript", "CSS", "PLpgSQL", "JavaScript"],
     "description": "Platform undangan pernikahan online (Next.js) dengan demo statis di GitHub Pages",
-    "updated_at": "2026-12-22"
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-12-21T19:14:06Z"
   },
   {
     "name": "wedding-invitation",
     "html_url": "https://github.com/radelarvino/wedding-invitation",
     "demo_url": "https://radelarvino.github.io/wedding-invitation/",
+    "has_pages": true,
     "language": "CSS",
     "languages": ["CSS", "JavaScript", "HTML", "Shell"],
     "description": "Undangan pernikahan satu halaman dengan sampul personal, animasi masuk 3D, dan RSVP terhubung Google Spreadsheet via Apps Script",
-    "updated_at": "2026-12-28"
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-12-19T13:21:30Z"
   },
   {
     "name": "photobox",
     "html_url": "https://github.com/radelarvino/photobox",
     "demo_url": "https://radelarvino.github.io/photobox/",
+    "has_pages": true,
     "language": "JavaScript",
     "languages": ["JavaScript", "CSS", "HTML"],
-    "description": "Photobox web: photobooth kertas multi-hiasan (F1-F11) dengan edit-ulang hiasan, mode multi-cetak, dan mode kiosk mandiri",
-    "updated_at": "2026-12-29"
+    "description": "Photobox web: photobooth kertas multi-hiasan (F1-F11) dengan edit-ulang hiasan, mode multi-cetak, dan hardening produksi",
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-11-12T08:26:18Z"
   },
   {
     "name": "Vincode-QR-Generator",
     "html_url": "https://github.com/radelarvino/Vincode-QR-Generator",
     "demo_url": "https://vincode-qr-generator.vercel.app",
+    "has_pages": true,
     "language": "JavaScript",
     "languages": ["JavaScript", "CSS", "HTML"],
     "description": "Aplikasi web generator dan pemindai QR Code berbasis browser tanpa server tambahan",
-    "updated_at": "2026-08-31"
-  },
-  {
-    "name": "finsight",
-    "html_url": "https://github.com/radelarvino/finsight",
-    "demo_url": "https://radelarvino.github.io/finsight/",
-    "language": "TypeScript",
-    "languages": ["TypeScript", "CSS", "JavaScript"],
-    "description": "Visualisasi data keuangan dan performa departemen perusahaan berbasis Next.js, Prisma, PostgreSQL, dan Recharts",
-    "updated_at": "2026-08-14"
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-08-31T11:53:09Z"
   },
   {
     "name": "Administration-employee",
     "html_url": "https://github.com/radelarvino/Administration-employee",
     "demo_url": null,
+    "has_pages": false,
     "language": "Python",
     "languages": ["Python", "HTML", "CSS"],
     "description": "Nexa HR — Sistem pengelolaan karyawan & absensi QR Code berbasis Python Flask dan SQLite",
-    "updated_at": "2026-08-26"
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-08-26T05:45:43Z"
+  },
+  {
+    "name": "finsight",
+    "html_url": "https://github.com/radelarvino/finsight",
+    "demo_url": "https://radelarvino.github.io/finsight/",
+    "has_pages": true,
+    "language": "TypeScript",
+    "languages": ["TypeScript", "CSS", "JavaScript"],
+    "description": "Visualisasi data keuangan dan performa departemen perusahaan berbasis Next.js, Prisma, PostgreSQL, dan Recharts",
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-08-14T11:04:46Z"
   },
   {
     "name": "Project-01",
     "html_url": "https://github.com/radelarvino/Project-01",
     "demo_url": null,
+    "has_pages": false,
     "language": "Python",
     "languages": ["Python"],
     "description": "Aplikasi pencatatan penjualan dan pembelian restoran (TUI) — Proyek UAS Dasar Pemrograman semester 1 UBSI",
-    "updated_at": "2026-01-03"
+    "stars": 0,
+    "forks": 0,
+    "updated_at": "2026-01-03T16:14:39Z"
   }
 ]

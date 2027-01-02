@@ -34,6 +34,10 @@ export interface ProjectItem {
   tech: string[];
   urlDemo: string | null;
   urlCode: string | null;
+  githubStars?: number;
+  githubUpdatedAt?: string;
+  isPrivate?: boolean;
+  githubSynced?: boolean;
   caseStudy: ProjectCaseStudy;
 }
 

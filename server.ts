@@ -28,48 +28,92 @@ interface StoredMessage {
   createdAt: string;
 }
 
-// Per-IP sliding window rate limiter: max 5 requests per 10 minutes
-const RATE_WINDOW_MS = 10 * 60 * 1000;
-const RATE_MAX_REQUESTS = 5;
-const rateBuckets = new Map<string, number[]>();
+const MAX_STORED_MESSAGES = 500;
+const RATE_BUCKET_CLEANUP_THRESHOLD = 1000;
+const RATE_BUCKET_MAX_ENTRIES = 5000;
 
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = (rateBuckets.get(ip) || []).filter((t) => now - t < RATE_WINDOW_MS);
-  if (timestamps.length >= RATE_MAX_REQUESTS) {
-    rateBuckets.set(ip, timestamps);
-    return true;
-  }
-  timestamps.push(now);
-  rateBuckets.set(ip, timestamps);
-  if (rateBuckets.size > 2000) {
-    for (const [key, list] of rateBuckets.entries()) {
-      const fresh = list.filter((t) => now - t < RATE_WINDOW_MS);
-      if (fresh.length === 0) {
-        rateBuckets.delete(key);
-      } else {
-        rateBuckets.set(key, fresh);
-      }
-    }
-  }
-  return false;
+interface RateLimiter {
+  isLimited: (ip: string) => boolean;
+  prune: () => void;
 }
 
-// Per-IP sliding window rate limiter for JARVIS: max 15 requests per 5 minutes
-const JARVIS_WINDOW_MS = 5 * 60 * 1000;
-const JARVIS_MAX_REQUESTS = 15;
-const jarvisBuckets = new Map<string, number[]>();
+function createRateLimiter(windowMs: number, maxRequests: number): RateLimiter {
+  const buckets = new Map<string, number[]>();
 
-function isJarvisRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = (jarvisBuckets.get(ip) || []).filter((t) => now - t < JARVIS_WINDOW_MS);
-  if (timestamps.length >= JARVIS_MAX_REQUESTS) {
-    jarvisBuckets.set(ip, timestamps);
-    return true;
+  const prune = (now = Date.now()): void => {
+    for (const [key, list] of buckets.entries()) {
+      const fresh = list.filter((t) => now - t < windowMs);
+      if (fresh.length === 0) {
+        buckets.delete(key);
+      } else {
+        buckets.set(key, fresh);
+      }
+    }
+    // Hard cap oldest keys if flooded by spoofed IPs
+    if (buckets.size > RATE_BUCKET_MAX_ENTRIES) {
+      const overflow = buckets.size - RATE_BUCKET_MAX_ENTRIES;
+      let removed = 0;
+      for (const key of buckets.keys()) {
+        buckets.delete(key);
+        removed += 1;
+        if (removed >= overflow) break;
+      }
+    }
+  };
+
+  const isLimited = (ip: string): boolean => {
+    const now = Date.now();
+    const safeIp = sanitizeText(ip, 64) || 'unknown';
+    const timestamps = (buckets.get(safeIp) || []).filter((t) => now - t < windowMs);
+    if (timestamps.length >= maxRequests) {
+      buckets.set(safeIp, timestamps);
+      return true;
+    }
+    timestamps.push(now);
+    buckets.set(safeIp, timestamps);
+    if (buckets.size > RATE_BUCKET_CLEANUP_THRESHOLD) {
+      prune(now);
+    }
+    return false;
+  };
+
+  return { isLimited, prune };
+}
+
+// Per-IP sliding window rate limiter for contact form: max 5 requests per 10 minutes
+const contactLimiter = createRateLimiter(10 * 60 * 1000, 5);
+// Per-IP sliding window rate limiter for JARVIS: max 15 requests per 5 minutes
+const jarvisLimiter = createRateLimiter(5 * 60 * 1000, 15);
+// Per-IP sliding window rate limiter for manual GitHub refresh: max 10 per 5 minutes
+const githubRefreshLimiter = createRateLimiter(5 * 60 * 1000, 10);
+
+// Periodic cleanup keeps memory bounded even under long uptime
+const cleanupInterval = setInterval(() => {
+  contactLimiter.prune();
+  jarvisLimiter.prune();
+  githubRefreshLimiter.prune();
+}, 15 * 60 * 1000);
+cleanupInterval.unref();
+
+function isSameOriginRequest(req: express.Request): boolean {
+  const originHeader = req.get('origin');
+  if (!originHeader) {
+    // Non-browser or same-origin callers may omit Origin; block explicit cross-site fetch metadata if present
+    return req.get('sec-fetch-site') !== 'cross-site';
   }
-  timestamps.push(now);
-  jarvisBuckets.set(ip, timestamps);
-  return false;
+  try {
+    const originHost = new URL(originHeader).host.toLowerCase();
+    const forwardedHostRaw = req.get('x-forwarded-host');
+    const forwardedHost = forwardedHostRaw ? forwardedHostRaw.split(',')[0].trim().toLowerCase() : '';
+    const directHost = (req.get('host') || '').trim().toLowerCase();
+    return Boolean(originHost && (originHost === directHost || (forwardedHost && originHost === forwardedHost)));
+  } catch {
+    return false;
+  }
+}
+
+function isJsonRequest(req: express.Request): boolean {
+  return Boolean(req.is('application/json'));
 }
 
 const VALID_SECTIONS = new Set([
@@ -104,6 +148,7 @@ const VALID_ACTION_TYPES = new Set([
 ]);
 
 const VALID_PROJECT_IDS = new Set([
+  'vinport',
   'undangan-instant',
   'photobox',
   'finsight',
@@ -117,6 +162,7 @@ const VALID_PROJECT_IDS = new Set([
 
 // Strictly allowlisted verified 200 OK live demo URLs (never trust arbitrary URLs from LLM output)
 const PROJECT_DEMO_URLS: Record<string, string> = {
+  vinport: 'https://radelarvino.github.io/Vinport/',
   'undangan-instant': 'https://radelarvino.github.io/undangan-instant/',
   photobox: 'https://radelarvino.github.io/photobox/',
   finsight: 'https://radelarvino.github.io/finsight/',
@@ -239,7 +285,7 @@ function sanitizeText(value: string, maxLength: number): string {
 
 function saveMessage(entry: StoredMessage): void {
   if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+    fs.mkdirSync(DATA_DIR, { recursive: true, mode: 0o700 });
   }
   let existing: StoredMessage[] = [];
   if (fs.existsSync(MESSAGES_FILE)) {
@@ -247,19 +293,47 @@ function saveMessage(entry: StoredMessage): void {
       const raw = fs.readFileSync(MESSAGES_FILE, 'utf8');
       const parsed: unknown = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        existing = parsed as StoredMessage[];
+        existing = parsed
+          .filter((item): item is StoredMessage => Boolean(item) && typeof item === 'object')
+          .map((item) => ({
+            id: typeof item.id === 'string' ? sanitizeText(item.id, 64) : '',
+            name: typeof item.name === 'string' ? sanitizeText(item.name, 100) : '',
+            email: typeof item.email === 'string' ? sanitizeText(item.email, 160) : '',
+            message: typeof item.message === 'string' ? sanitizeText(item.message, 2000) : '',
+            language: item.language === 'en' ? 'en' : 'id',
+            createdAt: typeof item.createdAt === 'string' ? sanitizeText(item.createdAt, 40) : '',
+          }))
+          .filter((item) => item.id && item.name && item.email && item.message);
       }
     } catch {
       existing = [];
     }
   }
-  existing.push(entry);
+  existing.push({
+    id: sanitizeText(entry.id, 64),
+    name: sanitizeText(entry.name, 100),
+    email: sanitizeText(entry.email, 160),
+    message: sanitizeText(entry.message, 2000),
+    language: entry.language === 'en' ? 'en' : 'id',
+    createdAt: sanitizeText(entry.createdAt, 40),
+  });
+  // Cap total retained records to prevent unbounded disk growth
+  if (existing.length > MAX_STORED_MESSAGES) {
+    existing = existing.slice(-MAX_STORED_MESSAGES);
+  }
   const tempFile = path.resolve(DATA_DIR, `messages.${crypto.randomUUID()}.tmp`);
   if (!tempFile.startsWith(DATA_DIR + path.sep)) {
     throw new Error('Invalid temp file path.');
   }
-  fs.writeFileSync(tempFile, JSON.stringify(existing, null, 2), { encoding: 'utf8', mode: 0o600 });
-  fs.renameSync(tempFile, MESSAGES_FILE);
+  try {
+    fs.writeFileSync(tempFile, JSON.stringify(existing, null, 2), { encoding: 'utf8', mode: 0o600 });
+    fs.renameSync(tempFile, MESSAGES_FILE);
+  } catch (err) {
+    try {
+      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+    } catch {}
+    throw err;
+  }
 }
 
 function escapePdfText(text: string): string {
@@ -375,13 +449,38 @@ async function startServer(): Promise<void> {
   app.set('trust proxy', 1);
   app.disable('x-powered-by');
 
+  const cspDirectives = [
+    "default-src 'self'",
+    "script-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob:",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ];
+  if (IS_PROD) {
+    cspDirectives.push('upgrade-insecure-requests');
+  }
+  const CSP_HEADER = cspDirectives.join('; ');
+
   app.use((_req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader(
+      'Permissions-Policy',
+      'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), magnetometer=(), gyroscope=()'
+    );
+    res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    res.setHeader('Content-Security-Policy', CSP_HEADER);
+    if (IS_PROD) {
+      res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+    }
     next();
   });
 
-  app.use(express.json({ limit: '16kb' }));
+  app.use(express.json({ limit: '16kb', strict: true }));
 
   app.get('/api/cv', (_req, res) => {
     res.setHeader('Content-Type', 'application/pdf');
@@ -390,15 +489,264 @@ async function startServer(): Promise<void> {
     res.send(CV_PDF_BUFFER);
   });
 
+  // Live GitHub repository proxy with strict host allowlist, TTL cache, optional GITHUB_TOKEN, and safe fallback
+  const GITHUB_USERNAME = 'radelarvino';
+  const GITHUB_CACHE_TTL_MS = 5 * 60 * 1000;
+  const GITHUB_VERIFIED_DEMO_OVERRIDES: Record<string, string> = {
+    vinport: 'https://radelarvino.github.io/Vinport/',
+    'undangan-instant': 'https://radelarvino.github.io/undangan-instant/',
+    'wedding-invitation': 'https://radelarvino.github.io/wedding-invitation/',
+    photobox: 'https://radelarvino.github.io/photobox/',
+    'vincode-qr-generator': 'https://vincode-qr-generator.vercel.app',
+    finsight: 'https://radelarvino.github.io/finsight/',
+  };
+
+  interface NormalizedGithubRepo {
+    name: string;
+    slug: string;
+    htmlUrl: string;
+    demoUrl: string | null;
+    description: string | null;
+    language: string | null;
+    topics: string[];
+    stars: number;
+    forks: number;
+    hasPages: boolean;
+    isPrivate: boolean;
+    isFork: boolean;
+    updatedAt: string;
+  }
+
+  const normalizeExternalHttpsUrl = (value: unknown): string | null => {
+    if (typeof value !== 'string') return null;
+    const trimmed = value.trim();
+    if (!trimmed) return null;
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return null;
+      return parsed.toString();
+    } catch {
+      return null;
+    }
+  };
+
+  const loadLocalGithubFallback = (): NormalizedGithubRepo[] => {
+    const fallbackPath = path.resolve(__dirname, 'src', 'data', 'github-repos.json');
+    try {
+      const raw = fs.readFileSync(fallbackPath, 'utf8');
+      const parsed: unknown = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+        .map((item): NormalizedGithubRepo | null => {
+          const name = typeof item.name === 'string' ? sanitizeText(item.name, 100) : '';
+          const slug = name.toLowerCase();
+          const htmlUrl = normalizeExternalHttpsUrl(item.html_url);
+          if (!name || !htmlUrl || slug === GITHUB_USERNAME.toLowerCase()) return null;
+          const overrideDemo: string | undefined = GITHUB_VERIFIED_DEMO_OVERRIDES[slug];
+          const demoUrl: string | null = overrideDemo ?? normalizeExternalHttpsUrl(item.demo_url);
+          return {
+            name,
+            slug,
+            htmlUrl,
+            demoUrl,
+            description:
+              typeof item.description === 'string' ? sanitizeText(item.description, 280) : null,
+            language:
+              typeof item.language === 'string' ? sanitizeText(item.language, 40) : null,
+            topics: Array.isArray(item.topics)
+              ? item.topics
+                  .filter((t): t is string => typeof t === 'string')
+                  .map((t) => sanitizeText(t, 32))
+                  .filter(Boolean)
+                  .slice(0, 6)
+              : [],
+            stars: typeof item.stars === 'number' && Number.isFinite(item.stars) ? item.stars : 0,
+            forks: typeof item.forks === 'number' && Number.isFinite(item.forks) ? item.forks : 0,
+            hasPages: Boolean(item.has_pages || demoUrl?.includes('.github.io/')),
+            isPrivate: false,
+            isFork: false,
+            updatedAt:
+              typeof item.updated_at === 'string' ? sanitizeText(item.updated_at, 40) : '',
+          };
+        })
+        .filter((item): item is NormalizedGithubRepo => item !== null);
+    } catch {
+      return [];
+    }
+  };
+
+  let githubCache: {
+    expiresAt: number;
+    fetchedAt: string;
+    source: 'live' | 'fallback';
+    repos: NormalizedGithubRepo[];
+  } | null = null;
+
+  app.get('/api/github-repos', async (req, res) => {
+    const wantsRefresh = req.query.refresh === '1';
+    if (wantsRefresh) {
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      if (githubRefreshLimiter.isLimited(clientIp)) {
+        res.setHeader('Cache-Control', 'no-store');
+        res.status(429).json({ ok: false, code: 'RATE_LIMITED' });
+        return;
+      }
+    }
+
+    if (!wantsRefresh && githubCache && Date.now() < githubCache.expiresAt) {
+      res.setHeader('Cache-Control', 'public, max-age=120');
+      res.status(200).json({
+        ok: true,
+        username: GITHUB_USERNAME,
+        source: githubCache.source,
+        fetchedAt: githubCache.fetchedAt,
+        count: githubCache.repos.length,
+        repos: githubCache.repos,
+      });
+      return;
+    }
+
+    const token = process.env.GITHUB_TOKEN?.trim();
+    const hasValidToken = Boolean(token && token !== 'MY_GITHUB_TOKEN');
+    // Strictly allowlisted GitHub API endpoint (no user-controlled host/path)
+    const apiUrl = hasValidToken
+      ? 'https://api.github.com/user/repos?per_page=100&sort=updated&affiliation=owner'
+      : `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`;
+
+    const headers: Record<string, string> = {
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'radel-portfolio',
+      'X-GitHub-Api-Version': '2022-11-28',
+    };
+    if (hasValidToken && token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+
+    try {
+      const upstream = await fetch(apiUrl, {
+        headers,
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!upstream.ok) {
+        throw new Error(`GitHub upstream HTTP ${upstream.status}`);
+      }
+      const rawData: unknown = await upstream.json();
+      if (!Array.isArray(rawData)) {
+        throw new Error('Unexpected GitHub API payload');
+      }
+
+      const normalized: NormalizedGithubRepo[] = rawData
+        .filter((item): item is Record<string, unknown> => Boolean(item) && typeof item === 'object')
+        .map((item): NormalizedGithubRepo | null => {
+          const name = typeof item.name === 'string' ? sanitizeText(item.name, 100) : '';
+          const slug = name.toLowerCase();
+          if (!name || slug === GITHUB_USERNAME.toLowerCase() || Boolean(item.archived)) {
+            return null;
+          }
+          const htmlUrl = normalizeExternalHttpsUrl(item.html_url);
+          if (!htmlUrl || !htmlUrl.startsWith('https://github.com/')) {
+            return null;
+          }
+          const hasPages = Boolean(item.has_pages);
+          const isPrivate = Boolean(item.private);
+          const overrideDemo: string | undefined = GITHUB_VERIFIED_DEMO_OVERRIDES[slug];
+          const apiHomepage = normalizeExternalHttpsUrl(item.homepage);
+          const fallbackPagesDemo =
+            hasPages && !isPrivate
+              ? `https://${GITHUB_USERNAME}.github.io/${encodeURIComponent(name)}/`
+              : null;
+          const demoUrl: string | null = overrideDemo || apiHomepage || fallbackPagesDemo;
+
+          return {
+            name,
+            slug,
+            htmlUrl,
+            demoUrl,
+            description:
+              typeof item.description === 'string' ? sanitizeText(item.description, 280) : null,
+            language:
+              typeof item.language === 'string' ? sanitizeText(item.language, 40) : null,
+            topics: Array.isArray(item.topics)
+              ? item.topics
+                  .filter((t): t is string => typeof t === 'string')
+                  .map((t) => sanitizeText(t, 32))
+                  .filter(Boolean)
+                  .slice(0, 6)
+              : [],
+            stars:
+              typeof item.stargazers_count === 'number' && Number.isFinite(item.stargazers_count)
+                ? item.stargazers_count
+                : 0,
+            forks:
+              typeof item.forks_count === 'number' && Number.isFinite(item.forks_count)
+                ? item.forks_count
+                : 0,
+            hasPages,
+            isPrivate,
+            isFork: Boolean(item.fork),
+            updatedAt:
+              typeof item.updated_at === 'string' ? sanitizeText(item.updated_at, 40) : '',
+          };
+        })
+        .filter((item): item is NormalizedGithubRepo => item !== null);
+
+      const fetchedAt = new Date().toISOString();
+      githubCache = {
+        expiresAt: Date.now() + GITHUB_CACHE_TTL_MS,
+        fetchedAt,
+        source: 'live',
+        repos: normalized,
+      };
+      res.setHeader('Cache-Control', wantsRefresh ? 'no-store' : 'public, max-age=120');
+      res.status(200).json({
+        ok: true,
+        username: GITHUB_USERNAME,
+        source: 'live',
+        fetchedAt,
+        count: normalized.length,
+        repos: normalized,
+      });
+    } catch {
+      const fallbackRepos = loadLocalGithubFallback();
+      const fetchedAt = new Date().toISOString();
+      githubCache = {
+        expiresAt: Date.now() + 60 * 1000,
+        fetchedAt,
+        source: 'fallback',
+        repos: fallbackRepos,
+      };
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json({
+        ok: true,
+        username: GITHUB_USERNAME,
+        source: 'fallback',
+        fetchedAt,
+        count: fallbackRepos.length,
+        repos: fallbackRepos,
+      });
+    }
+  });
+
   app.post('/api/contact', (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ ok: false, code: 'FORBIDDEN_ORIGIN' });
+      return;
+    }
+    if (!isJsonRequest(req)) {
+      res.status(415).json({ ok: false, code: 'UNSUPPORTED_MEDIA_TYPE' });
+      return;
+    }
+
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isRateLimited(clientIp)) {
+    if (contactLimiter.isLimited(clientIp)) {
       res.status(429).json({ ok: false, code: 'RATE_LIMITED' });
       return;
     }
 
     const body = req.body as Record<string, unknown> | null | undefined;
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       res.status(400).json({ ok: false, code: 'INVALID_BODY' });
       return;
     }
@@ -410,8 +758,11 @@ async function startServer(): Promise<void> {
       return;
     }
 
-    // Anti-spam minimum dwell time check
-    const elapsedMs = typeof body.elapsedMs === 'number' ? body.elapsedMs : 5000;
+    // Anti-spam minimum dwell time check (reject missing/non-finite elapsedMs silently)
+    const elapsedMs =
+      typeof body.elapsedMs === 'number' && Number.isFinite(body.elapsedMs)
+        ? body.elapsedMs
+        : -1;
     if (elapsedMs < 1200) {
       res.status(200).json({ ok: true });
       return;
@@ -458,14 +809,24 @@ async function startServer(): Promise<void> {
   });
 
   app.post('/api/jarvis', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!isSameOriginRequest(req)) {
+      res.status(403).json({ ok: false, code: 'FORBIDDEN_ORIGIN', message: 'Forbidden origin.' });
+      return;
+    }
+    if (!isJsonRequest(req)) {
+      res.status(415).json({ ok: false, code: 'UNSUPPORTED_MEDIA_TYPE', message: 'JSON required.' });
+      return;
+    }
+
     const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
-    if (isJarvisRateLimited(clientIp)) {
+    if (jarvisLimiter.isLimited(clientIp)) {
       res.status(429).json({ ok: false, code: 'RATE_LIMITED', message: 'Too many requests.' });
       return;
     }
 
     const body = req.body as Record<string, unknown> | null | undefined;
-    if (!body || typeof body !== 'object') {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
       res.status(400).json({ ok: false, code: 'INVALID_BODY' });
       return;
     }
@@ -579,7 +940,10 @@ async function startServer(): Promise<void> {
             suggestedSection?: unknown;
             actions?: unknown;
           };
-          reply = typeof parsed.reply === 'string' ? parsed.reply.trim() : rawOutput;
+          reply = sanitizeText(
+            typeof parsed.reply === 'string' ? parsed.reply : rawOutput,
+            1200
+          );
 
           if (typeof parsed.detectedLanguage === 'string' && /^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,4})?$/.test(parsed.detectedLanguage.trim())) {
             detectedLanguage = parsed.detectedLanguage.trim();
@@ -688,7 +1052,7 @@ async function startServer(): Promise<void> {
             }
           }
         } catch {
-          reply = rawOutput;
+          reply = sanitizeText(rawOutput, 1200);
         }
       }
 
@@ -751,6 +1115,63 @@ async function startServer(): Promise<void> {
     }
   });
 
+  // Strict JSON 404 for unknown API routes so SPA fallback never intercepts /api/*
+  app.all('/api/*', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(404).json({ ok: false, code: 'NOT_FOUND' });
+  });
+
+  // Block direct browser access to backend source, config files, dotfiles, private data dir, and traversal paths
+  const BLOCKED_ROOT_FILES = new Set([
+    '/server.ts',
+    '/server.js',
+    '/package.json',
+    '/package-lock.json',
+    '/bun.lock',
+    '/bun.lockb',
+    '/tsconfig.json',
+    '/vite.config.ts',
+    '/netlify.toml',
+    '/metadata.json',
+    '/_redirects',
+  ]);
+
+  app.use((req, res, next) => {
+    let decodedPath: string;
+    try {
+      decodedPath = decodeURIComponent(req.path);
+    } catch {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(400).json({ ok: false, code: 'BAD_PATH' });
+      return;
+    }
+
+    const lowerPath = decodedPath.replace(/\\/g, '/').toLowerCase();
+    const normalized = path.posix.normalize(lowerPath);
+    const segments = lowerPath.split('/').filter(Boolean);
+
+    const isViteDepCache = !IS_PROD && lowerPath.startsWith('/node_modules/.vite/');
+    const hasDotSegment =
+      !isViteDepCache && segments.some((seg) => seg.startsWith('.') && seg !== '.');
+    const hasTraversal = lowerPath.includes('..');
+    const hitsBlockedRoot = BLOCKED_ROOT_FILES.has(normalized);
+    const hitsPrivateData = normalized === '/data' || normalized.startsWith('/data/');
+    const hitsSensitiveFs =
+      lowerPath.startsWith('/@fs/') &&
+      (hasDotSegment ||
+        lowerPath.includes('/server.ts') ||
+        lowerPath.includes('/data/') ||
+        lowerPath.includes('/package.json') ||
+        lowerPath.includes('/vite.config.ts'));
+
+    if (hasDotSegment || hasTraversal || hitsBlockedRoot || hitsPrivateData || hitsSensitiveFs) {
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(403).json({ ok: false, code: 'FORBIDDEN' });
+      return;
+    }
+    next();
+  });
+
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
@@ -760,15 +1181,62 @@ async function startServer(): Promise<void> {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir, { index: false }));
+    app.use(
+      express.static(distDir, {
+        index: false,
+        dotfiles: 'deny',
+        maxAge: '1d',
+        setHeaders(res, filePath) {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
+      res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.resolve(distDir, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  // Centralized error handler: never leak stack traces or internal parser errors
+  app.use(
+    (
+      err: unknown,
+      _req: express.Request,
+      res: express.Response,
+      _next: express.NextFunction
+    ) => {
+      const status =
+        typeof err === 'object' &&
+        err !== null &&
+        'status' in err &&
+        typeof (err as { status?: unknown }).status === 'number'
+          ? (err as { status: number }).status
+          : 500;
+      if (res.headersSent) return;
+      res.setHeader('Cache-Control', 'no-store');
+      if (status === 400 || err instanceof SyntaxError) {
+        res.status(400).json({ ok: false, code: 'INVALID_JSON' });
+        return;
+      }
+      if (status === 413) {
+        res.status(413).json({ ok: false, code: 'PAYLOAD_TOO_LARGE' });
+        return;
+      }
+      res.status(500).json({ ok: false, code: 'SERVER_ERROR' });
+    }
+  );
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
     console.log(`Server listening on http://localhost:${PORT}`);
   });
+  // Guard against slow-loris / stalled connections
+  server.keepAliveTimeout = 65_000;
+  server.headersTimeout = 66_000;
+  server.requestTimeout = 30_000;
 }
 
 startServer().catch((err) => {
